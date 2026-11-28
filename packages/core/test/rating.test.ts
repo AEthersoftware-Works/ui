@@ -52,5 +52,8 @@ describe("rating", () => {
       role: "img",
       "aria-label": "4.2 stars",
     })
+    expect(attrs(instance.part("item", { index: 0 })).inert).toBe("")
+    const interactive = rating({ id: "i", value: 4 })
+    expect(attrs(interactive.part("item", { index: 0 })).inert).toBeUndefined()
   })
 })

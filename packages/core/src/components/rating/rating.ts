@@ -377,6 +377,8 @@ const ratingPrimitive = /* @__PURE__ */ definePrimitive({
             "data-highlighted": highlighted ? "" : undefined,
             "data-disabled": disabled ? "" : undefined,
             "data-readonly": readOnly ? "" : undefined,
+            // An image holds nothing focusable, and its native radios still submit.
+            inert: readOnly ? "" : undefined,
             style: `position:relative;--rating-fill:${fill}`,
           }
         },
