@@ -41,7 +41,7 @@ Last reviewed: PRs 86 to 92 (2026-10-30, the audit fixes), 158 and 159 (2026-11-
 - **Api reads in custom parts**: `handle.state` shows the preview, `handle.api` reads committed state.
 - **Split `use-primitive.tsx`** (~1,260 lines) into previews and lifecycle modules.
 - **Activity without elements**: a removed instance with no element waits for collection to free its behaviors' listeners.
-- **React Compiler bailouts**: `usePrimitive` (`this` in the handle), `usePartState` (memo dependencies), generated parts (hooks in loops), `CalendarGrid`, `SelectValue`.
+- **React Compiler bailouts**: `usePrimitive` (`this` in the handle), `usePartState` (memo dependencies), `usePart` (render reads and writes its reuse cache, a module-level WeakMap), generated parts (hooks in loops), `CalendarGrid`, `SelectValue`.
 - **Wide change types**: Tabs' `onValueChange` passes `string | null`, Checkbox's `boolean | "indeterminate"`.
 - **Controller on two instances**: no dev warning since controllers attach at commit.
 - **Author id in a later Suspense boundary**: an id inside a boundary that hydrates after the parts pointing at it gives a hydration attribute warning. Documented; not fixable while ids are taken at render.
