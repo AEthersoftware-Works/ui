@@ -2024,6 +2024,31 @@ describe("agent", () => {
     expect(instance.get().value).toEqual([3, 7])
   })
 
+  test.each([
+    ["text", ["a", "b"]],
+    ["one number", [3]],
+    ["one number alone", 3],
+    ["three numbers", [1, 3, 5]],
+  ])("a range slider refuses %s and keeps its thumbs", async (_, value) => {
+    const agent = createAgent()
+    const instance = slider({
+      id: "price",
+      min: 0,
+      max: 10,
+      defaultValue: [2, 6],
+    })
+    const root = document.body.appendChild(document.createElement("div"))
+    root.setAttribute("aria-label", "Price")
+    cleanups.push(bind(instance.part("root"), root), () => instance.destroy())
+    const result = await agent.act({
+      steps: [{ ref: "Price", action: "setValue", args: [value] }],
+    })
+    expect(result.error?.message).toMatch(
+      /^setValue on Price \(c\d+\) takes a list of 2 numbers, one for each thumb\.$/
+    )
+    expect(instance.get().value).toEqual([2, 6])
+  })
+
   test("a private field a callback keeps as it is passes a right guess and a wrong one alike", async () => {
     const agent = createAgent()
     const instance = input({

@@ -2419,6 +2419,25 @@ function createAgent(
           ]
         }
       }
+      // A range's api takes one number per thumb, and gives its thumbs any other list as is.
+      if (action === "setValue" && numeric && Array.isArray(state.value)) {
+        const count = state.value.length
+        const given = Array.isArray(args[0])
+          ? args[0]
+          : count === 1
+            ? [args[0]]
+            : []
+        if (
+          given.length !== count ||
+          given.some(
+            (value) => typeof value !== "number" || !Number.isFinite(value)
+          )
+        ) {
+          throw new Error(
+            `setValue on ${entry.label ?? entry.component} (${entry.ref}) takes ${count === 1 ? "a number" : `a list of ${count} numbers, one for each thumb`}.`
+          )
+        }
+      }
       // The api would clamp a number past its range and report a change the step didn't ask for.
       if (action === "setValue") {
         const { min, max } = state
