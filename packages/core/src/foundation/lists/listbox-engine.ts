@@ -338,6 +338,7 @@ function createListboxEngine(
         rank: boolean
         list: ListData<unknown>
         flat: ListEntry[]
+        keys?: Set<string>
       }
     | undefined
   let composedMemo:
@@ -479,6 +480,18 @@ function createListboxEngine(
     return visibleMemo
   }
 
+  // The data items that match a query, when there is one. Parts the app
+  // renders for the others hide, like the ones a data list leaves out.
+  function matchingKeys() {
+    const visible = config.query().trim() ? visibleData() : undefined
+    return (
+      visible && (visible.keys ??= new Set(visible.flat.map(({ key }) => key)))
+    )
+  }
+
+  const dataShows = (key: string, keys = matchingKeys()) =>
+    !keys || keys.has(key) || !dataEntry(key)
+
   // Items are keyed by value, so two with one value are one item to the list:
   // arrow keys skip one, and Enter or a press can reach the other.
   function warnIfShared(key: string, el: HTMLElement) {
@@ -536,9 +549,9 @@ function createListboxEngine(
   // Items that last rendered hidden, like one asked before its text was read.
   const hid = new Set<string>()
 
-  // Whether an item shows for the current query. Data items that don't aren't rendered.
+  // Whether an item shows for the current query.
   const shows = (key: string, meta: ItemMeta) =>
-    !!data() || composedMatches(key, meta)
+    data() ? dataShows(key) : composedMatches(key, meta)
 
   function matches(key: string, meta: ItemMeta) {
     asked.set(key, meta)
@@ -1084,7 +1097,8 @@ function createListboxEngine(
       // Without a query every item shows. With one, the list already filtered
       // the items in the page for the highlight, so only items that aren't,
       // like one that rendered and hasn't mounted, need checking.
-      const filtering = !data() && !!config.query().trim()
+      const keys = data() ? matchingKeys() : undefined
+      const filtering = !!keys || (!data() && !!config.query().trim())
       if (!filtering && (!more || selectedKeys !== undefined)) {
         if (!indexed.size && (!selectedKeys || !selectedKeys.length)) {
           return emptyListing
@@ -1117,9 +1131,10 @@ function createListboxEngine(
       const listing: Record<string, string> = {}
       const seen = new Set<string>()
       let size: number | undefined
-      const shown = filtering
-        ? new Set(composedEntries().map((entry) => entry.key))
-        : undefined
+      const shown =
+        filtering && !keys
+          ? new Set(composedEntries().map((entry) => entry.key))
+          : undefined
       // `latest` says `item` holds the props the item last rendered with, so
       // its registration needn't be asked for them again.
       const add = (key: string, item: ItemMeta, latest: boolean) => {
@@ -1129,10 +1144,11 @@ function createListboxEngine(
         seen.add(key)
         const registered = registry.get(key)
         const meta = latest ? item : (registered?.meta() ?? item)
-        const matched =
-          !shown ||
-          shown.has(key) ||
-          (!registered?.el.isConnected && composedMatches(key, meta))
+        const matched = keys
+          ? dataShows(key, keys)
+          : !shown ||
+            shown.has(key) ||
+            (!registered?.el.isConnected && composedMatches(key, meta))
         let entry = matched ? "" : "-"
         if (meta.index !== undefined) {
           entry += size ??= entries().length
