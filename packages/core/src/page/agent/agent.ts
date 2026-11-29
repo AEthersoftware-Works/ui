@@ -133,6 +133,17 @@ const synonyms: Record<string, string[]> = {
   toggle: ["setOpen", "setChecked", "setPressed"],
   select: ["setValue"],
 }
+// Actions that move a component from where it is. One whose method answers
+// false moved nothing, like an increment at the max, where a clear of an
+// empty field leaves it as the step asked.
+const moves =
+  /^(increment|decrement|next|previous|toggle|insert|remove)([A-Z]|$)/
+const openAfter: Record<string, boolean> = {
+  open: true,
+  show: true,
+  close: false,
+  hide: false,
+}
 // State worth showing beside the controlled keys.
 const shown = [
   "min",
@@ -2785,15 +2796,23 @@ function createAgent(
     stepped = { entry, secret }
     const failure = (error: unknown) =>
       secret ? "[redacted]" : messageOf(error)
+    const before = instance.get() as Record<string, unknown>
     // A set whose value stays as it was, and isn't what the step asked for,
-    // didn't take, like one a controlled component's parent turned down.
-    const setKey =
-      !press && /^set[A-Z]/.test(action)
-        ? action[3].toLowerCase() + action.slice(4)
-        : undefined
-    const was = setKey
-      ? (instance.get() as Record<string, unknown>)[setKey]
-      : undefined
+    // didn't take, like one a controlled component's parent turned down. A clear is a
+    // set to nothing, and an open or close a set of `open`, where that is true or false.
+    const goal = press
+      ? undefined
+      : /^set[A-Z]/.test(action)
+        ? { key: action[3].toLowerCase() + action.slice(4), value: args[0] }
+        : action === "clear"
+          ? { key: "value", value: null }
+          : !args.length &&
+              Object.hasOwn(openAfter, action) &&
+              typeof before.open === "boolean"
+            ? { key: "open", value: openAfter[action] }
+            : undefined
+    const setKey = goal?.key
+    const was = setKey ? before[setKey] : undefined
     let result: unknown
     try {
       result = asAgent(run)
@@ -2847,10 +2866,11 @@ function createAgent(
           !entry.secret &&
           !!setKey &&
           setKey in state &&
-          isPlain(state[setKey]) &&
-          isPlain(args[0]) &&
+          isPlain(goal!.value) &&
+          // Nothing compares with any value, like a clear with a file input's files.
+          (isEmpty(goal!.value) || isPlain(state[setKey])) &&
           !differs(was, state[setKey]) &&
-          !sameValue(state[setKey], args[0])
+          !sameValue(state[setKey], goal!.value)
         )
       }
       // A parent can take a controlled value after work of its own, like a
@@ -2885,8 +2905,9 @@ function createAgent(
               (value - (typeof min === "number" ? min : 0)) / (step as number)
             return Math.abs(along - Math.round(along)) > 1e-9
           })
+        const held = state[setKey!]
         throw new Error(
-          `${action} on ${entry.label ?? entry.component} (${entry.ref}) didn't take: it is still ${JSON.stringify(redact(entry, state[setKey!]) ?? null)}${off ? `, and ${steps}` : ""}.`
+          `${action} on ${entry.label ?? entry.component} (${entry.ref}) didn't take${isPlain(held) ? `: it is still ${JSON.stringify(redact(entry, held) ?? null)}` : ""}${off ? `, and ${steps}` : ""}.`
         )
       }
       // A number the component moved, like a slider's to its nearest step, isn't the one asked for.
@@ -2906,6 +2927,35 @@ function createAgent(
         throw new Error(
           `${action} on ${entry.label ?? entry.component} (${entry.ref}) took ${JSON.stringify(now)}, not ${JSON.stringify(args[0])}${steps && `: ${steps}`}. It is ${JSON.stringify(now)} now.`
         )
+      }
+      // A private component says nothing of what it holds, not even that it stayed.
+      if (result === false && !secret && moves.test(action)) {
+        // A page can turn a move down and make it itself a moment later, like
+        // a router that owns the page number, so it gets the same second.
+        const still = () => {
+          const state = instance.get() as Record<string, unknown>
+          return (
+            entries.get(entry.ref) === entry &&
+            Object.keys(state).every((key) =>
+              Object.is(state[key], before[key])
+            )
+          )
+        }
+        for (
+          let tries = 0;
+          tries < patience && still() && !callerSignal?.aborted;
+          tries++
+        ) {
+          await frames()
+        }
+        if (still()) {
+          const key = stateKeys(entry, before).find(
+            (key) => key !== "open" && key in before
+          )
+          throw new Error(
+            `${action} on ${entry.label ?? entry.component} (${entry.ref}) changed nothing${key ? `: it is still ${JSON.stringify(redact(entry, before[key], key) ?? null)}` : ""}.`
+          )
+        }
       }
       return { ref: entry.ref, result: result ?? null }
     }
