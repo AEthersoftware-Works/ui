@@ -2503,6 +2503,17 @@ function createAgent(
           )
         }
       }
+      // A component that holds one value, like a radio group, takes no list.
+      if (
+        action === "setValue" &&
+        closed &&
+        Array.isArray(args[0]) &&
+        !Array.isArray(state.value)
+      ) {
+        throw wrongGuess(
+          `setValue on ${entry.label ?? entry.component} (${entry.ref}) takes one item, not a list.`
+        )
+      }
       // One value for a component that holds a list, like a multiple select's, is a list of one.
       // A token input reads its own text.
       if (
@@ -2521,10 +2532,20 @@ function createAgent(
       }
       const askToOpen = () => ask(args, targetsOf(args[0]), "make this change")
       // A value by its item's label, like "Germany (Frankfurt)" or an accordion's "Email", so the agent needn't look up the value first.
-      const label = typeof args[0] === "string" && fold(args[0])
+      // Empty text names no item of a closed list either, unless one's value is "".
+      const label =
+        typeof args[0] === "string" &&
+        (args[0] !== "" ||
+          (closed &&
+            !bound(instance).some(
+              (part) =>
+                (part.props as { value?: unknown } | undefined)?.value === ""
+            )))
+          ? fold(args[0])
+          : undefined
       const values = new Map<object, unknown>()
       const data =
-        label || Array.isArray(args[0])
+        label !== undefined || Array.isArray(args[0])
           ? dataOf(entry, instance, undefined, undefined, values)
           : undefined
       // An item's own value where it's an object, which its key in a step stands for.
@@ -2541,7 +2562,7 @@ function createAgent(
             : (part?.props as { value?: unknown } | undefined)?.value
         return value !== null && typeof value === "object" ? value : item.value
       }
-      if (label) {
+      if (label !== undefined) {
         const items =
           action === "setValue"
             ? await listItems(entry, instance, askToOpen, seeOpen)
@@ -2553,7 +2574,9 @@ function createAgent(
           args = [own(keyed), ...args.slice(1)]
         } else if (!keyed) {
           const name = `${entry.label ?? entry.component} (${entry.ref})`
-          const found = items.filter((item) => fold(item.label) === label)
+          const found = items.filter(
+            (item) => label && fold(item.label) === label
+          )
           if (found.length > 1) {
             throw new Error(
               `"${args[0]}" names ${found.length} items in ${name}: ${found.map((item) => item.value).join(", ")}. Use a value.`
