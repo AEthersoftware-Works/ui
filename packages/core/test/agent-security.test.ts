@@ -32,12 +32,13 @@ const onPage = (agent: ReturnType<typeof createAgent>) =>
   agent.snapshot().filter((entry) => !entry.offPage)
 
 // A step for each action, with the arguments that get it as far as `allow`:
-// none, true for a setter of a flag, no files for a file input, or a button's
-// text for a press.
+// none, true for a setter of a flag, no files for a file input, text for a
+// text field, or a button's text for a press.
 const argsToTry = (buttons: string[] = []) => [
   [],
   [true],
   [[]],
+  ["Ada"],
   ...buttons.map((text) => [text]),
 ]
 
