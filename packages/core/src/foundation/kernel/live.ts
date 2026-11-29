@@ -180,7 +180,65 @@ function writeChannel(
   channel: string,
   release: boolean
 ) {
-  const channels = applied.get(el) ?? {}
+  const channels = applied.get(el)
+  if (!channels && !release) {
+    writeFirst(el, attrs, channel)
+    return
+  }
+  writeAgain(el, attrs, channel, release, channels ?? {})
+}
+
+// No channel has written to the element yet, so there's nothing to remove
+// or compare against, only an author's values to keep. Most writes are first
+// writes, as parts mount.
+function writeFirst(el: HTMLElement, attrs: Attrs, channel: string) {
+  const written = new Map<string, string>()
+  if (attrs.style !== undefined) {
+    for (const [property, value] of styleDeclarations(attrs.style)) {
+      written.set(`style:${property}`, value)
+      if (el.style.getPropertyValue(property) !== value) {
+        el.style.setProperty(property, value)
+      }
+    }
+  }
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value === undefined || name === "style") {
+      continue
+    }
+    const current = el.getAttribute(name)
+    if (name === "id" && keepsId(current, {}, channel)) {
+      continue
+    }
+    if (
+      current !== null &&
+      current !== value &&
+      authorOwned.has(name) &&
+      !(name === "aria-labelledby" && madeLabel(current))
+    ) {
+      continue
+    }
+    written.set(name, value)
+    if (current !== null) {
+      keepFound(el, channel, name, current)
+    }
+    if (current === value) {
+      continue
+    }
+    if (name === "value" && isTextField(el) && el.value !== value) {
+      el.value = value
+    }
+    el.setAttribute(name, value)
+  }
+  applied.set(el, { [channel]: written })
+}
+
+function writeAgain(
+  el: HTMLElement,
+  attrs: Attrs,
+  channel: string,
+  release: boolean,
+  channels: Record<string, Map<string, string>>
+) {
   const previous = channels[channel] ?? new Map()
   const written = new Map<string, string>()
   const styles = attrs.style === undefined ? [] : styleDeclarations(attrs.style)
