@@ -2836,11 +2836,13 @@ function createAgent(
       }
       // A parent can take a controlled value after work of its own, like a
       // React action, so one that stays gets about a second before it didn't take.
-      for (
-        let tries = 0;
-        tries < patience && stays() && !callerSignal?.aborted;
-        tries++
-      ) {
+      let tries = 0
+      for (; tries < patience && stays() && !callerSignal?.aborted; tries++) {
+        await frames()
+      }
+      // A late change renders after it takes, like a modal making the page
+      // behind it inert, and the next step must find the page that way.
+      if (tries && !stays()) {
         await frames()
       }
       const { step, min } = instance.get() as { step?: unknown; min?: unknown }
