@@ -105,3 +105,55 @@ test("a checkbox group's items keep what data-agent-hidden marks from the agent"
       ?.getAttribute("aria-checked")
   ).toBe("false")
 })
+
+test.each([
+  ["the hidden attribute", { hidden: true }],
+  ["aria-hidden", { "aria-hidden": true }],
+  ["display: none", { style: { display: "none" } }],
+  ["visibility: hidden", { style: { visibility: "hidden" } }],
+  ["inert", { inert: true }],
+] as const)(
+  "a checkbox group's items leave out a checkbox hidden by %s",
+  async (_, hiddenBy) => {
+    const checkVisibility = HTMLElement.prototype.checkVisibility
+    HTMLElement.prototype.checkVisibility = function (this: HTMLElement) {
+      for (let el: HTMLElement | null = this; el; el = el.parentElement) {
+        if (
+          el.hidden ||
+          el.style.display === "none" ||
+          el.style.visibility === "hidden"
+        ) {
+          return false
+        }
+      }
+      return true
+    }
+    try {
+      root = createRoot(
+        document.body.appendChild(document.createElement("div"))
+      )
+      await React.act(async () =>
+        root!.render(
+          <CheckboxGroup aria-label="Accounts" allValues={["main", "vault"]}>
+            <Checkbox value="main" aria-label="Main" />
+            <div {...hiddenBy}>
+              <Checkbox value="vault" aria-label="Vault 9931" />
+            </div>
+          </CheckboxGroup>
+        )
+      )
+      const agent = createAgent()
+      const group = agent
+        .snapshot()
+        .find((entry) => entry.label === "Accounts" && !entry.offPage)
+      expect(group?.items).toEqual([{ value: "main", label: "Main" }])
+      expect(JSON.stringify(group)).not.toMatch(/vault|9931/)
+      const result = await agent.act({
+        steps: [{ ref: "Accounts", action: "setValue", args: [["vault"]] }],
+      })
+      expect(result.ok).toBe(false)
+    } finally {
+      HTMLElement.prototype.checkVisibility = checkVisibility
+    }
+  }
+)

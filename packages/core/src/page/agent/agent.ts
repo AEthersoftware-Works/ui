@@ -237,7 +237,7 @@ function fromData(
         entry.items?.forEach(add)
       } else if (
         entry.type !== "separator" &&
-        !(entry.element && isOffLimits([entry.element]))
+        (!entry.element || onPage(entry.element))
       ) {
         push(
           entry.value,
@@ -469,6 +469,11 @@ const visible = { visibilityProperty: true, checkVisibilityCSS: true }
 const isShown = (el: HTMLElement) =>
   (el.checkVisibility?.(visible) ?? !el.closest("[hidden]")) &&
   !el.closest('[aria-hidden="true"], [data-ending-style]')
+
+// An item's own element, like a group's checkbox, lists it only where the
+// checkbox would be listed itself.
+const onPage = (el: Element) =>
+  isShown(el as HTMLElement) && !el.closest("[inert]") && !isOffLimits([el])
 
 // Inert content takes nothing from a person, like the page behind a modal
 // dialog or a carousel's slide out of view, so it takes nothing from an agent.
