@@ -144,9 +144,18 @@ function apart(el: Element, name: string) {
 
 const collapse = (text: string) => text.replace(/\s+/g, " ").trim()
 
-// Only labelable elements have `labels`. Read only when needed: Chromium walks the page for them.
+// Only labelable elements have `labels`, and a custom element can hold its own
+// value there, like an option of that name. Read only when needed: Chromium
+// walks the page for them.
+function labelElements(el: Element) {
+  const labels = (el as { labels?: unknown }).labels
+  return labels && typeof (labels as NodeList).item === "function"
+    ? [...(labels as NodeListOf<HTMLLabelElement>)]
+    : []
+}
+
 const labelsOf = (el: Element) =>
-  [...((el as HTMLInputElement).labels ?? [])]
+  labelElements(el)
     .map((label) => contentOf(label))
     .join(" ")
 
@@ -191,4 +200,11 @@ function hasAccessibleName(el: Element) {
   return firstName(el, labelsLast) !== ""
 }
 
-export { accessibleName, apart, hasAccessibleName, namedByContent, roleOf }
+export {
+  accessibleName,
+  apart,
+  hasAccessibleName,
+  labelElements,
+  namedByContent,
+  roleOf,
+}

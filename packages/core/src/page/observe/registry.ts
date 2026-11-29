@@ -14,6 +14,7 @@ import type {
 } from "../../foundation/kernel/primitive-types"
 import { sameValue } from "../../foundation/kernel/store"
 import { watchEarlier, watchers } from "../../foundation/kernel/watchers"
+import { labelElements } from "../../foundation/text/accessible-name"
 import {
   checkMarks,
   isOffLimits,
@@ -550,10 +551,7 @@ function rowOf(parts: Bound[]) {
   if (!row) {
     return
   }
-  const own = parts.flatMap(({ el }) => [
-    el,
-    ...((el as HTMLInputElement).labels ?? []),
-  ])
+  const own = parts.flatMap(({ el }) => [el, ...labelElements(el)])
   const words: string[] = []
   const walker = row.ownerDocument.createTreeWalker(row, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {

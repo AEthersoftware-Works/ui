@@ -10,6 +10,7 @@ import { composedClosest } from "../../foundation/platform/platform"
 import {
   accessibleName,
   apart,
+  labelElements,
   namedByContent,
   roleOf,
 } from "../../foundation/text/accessible-name"
@@ -85,7 +86,7 @@ const namersOf = (el: Element) => {
 // with its other text.
 function nameOf(el: Element) {
   const by = namersOf(el)
-  const labels = [...((el as HTMLInputElement).labels ?? [])]
+  const labels = labelElements(el)
   const content = namedByContent.has(roleOf(el)) ? [el] : []
   const sources = [...by, ...labels, ...content]
   const within = sources.flatMap((source) =>
