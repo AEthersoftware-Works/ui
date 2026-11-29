@@ -143,11 +143,7 @@ const Menu = /* @__PURE__ */ renderless(
       const menubar = inject(MenubarKey, null)
       // A menu inside this one's content is no item of the menubar.
       provide(MenubarKey, null)
-      const menu = usePrimitive(menuPrimitive, () => ({
-        ...copyProps(props),
-        open: orModel(props.open, props.modelValue),
-        container: undefined,
-        menubar: menubar ? () => menubar.api : undefined,
+      const callbacks = {
         onOpenChange: (open: boolean, details: OpenDetails) => {
           // The change event runs first, so canceling it also keeps v-model as it was.
           emit("openChange", open, details)
@@ -169,6 +165,12 @@ const Menu = /* @__PURE__ */ renderless(
         ) => emit("checkedChange", checked, details),
         onValueChange: (value: string, details: MenuValueChangeDetails) =>
           emit("valueChange", value, details),
+      }
+      const menu = usePrimitive(menuPrimitive, () => ({
+        ...copyProps(props, "container"),
+        open: orModel(props.open, props.modelValue),
+        menubar: menubar ? () => menubar.api : undefined,
+        ...callbacks,
       }))
       useControllerEntry(() => props.controller, menu)
       const placed = usePlacedContent()
@@ -301,10 +303,7 @@ const MenuContent = withPayload(
         const menu = useMenu()
         const fromRoot = inject(ContainerKey, () => undefined)
         const target = usePopupContainer(() => props.container ?? fromRoot())
-        const position = () => {
-          const { container, ...position } = props
-          return position
-        }
+        const position = () => copyProps(props, "container")
         const part = usePart(menu, "content", position)
         // Submenus render inside their parent's popup. Read once, since the
         // render would otherwise run again for every change to the menu's state.
