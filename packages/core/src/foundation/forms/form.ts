@@ -11,7 +11,12 @@
 import { takeEarlyText } from "../kernel/early-text"
 import { documentOrder } from "../kernel/order"
 import { trusted } from "../kernel/trusted"
-import { afterReset, writeValue, writingFromScript } from "./value"
+import {
+  afterReset,
+  pageDocument,
+  writeValue,
+  writingFromScript,
+} from "./value"
 import type { bindElementInternals } from "./form-internals"
 
 type InternalsBinder = typeof bindElementInternals
@@ -240,7 +245,7 @@ function submitImplicitly(form: HTMLFormElement | null | undefined) {
 // of a form with no other, submits it, which the browser doesn't.
 function bindSegmentSubmit(input: HTMLInputElement) {
   segments.add(input)
-  const doc = input.ownerDocument
+  const doc = pageDocument(input)
   const onKeydown = (event: KeyboardEvent) => {
     const target = event.composedPath()[0]
     const form = input.form
@@ -338,7 +343,7 @@ type DocumentReset = {
 const documentResets = new WeakMap<Document, DocumentReset>()
 
 function watchDocumentReset(input: HTMLInputElement, run: () => void) {
-  const doc = input.ownerDocument
+  const doc = pageDocument(input)
   let watcher = documentResets.get(doc)
   if (!watcher) {
     const entries = new Set<ResetEntry>()
