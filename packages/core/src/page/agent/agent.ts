@@ -789,6 +789,11 @@ function malformed(input: unknown) {
   }
 }
 
+function errorText(parts: Bound[], error: unknown) {
+  const part = parts.find((part) => part.el.id === error)
+  return (part && textOf(part.el)) || error
+}
+
 function describe(entry: Entry, instance: PrimitiveInstance, parts: Bound[]) {
   const state = instance.get() as Record<string, unknown>
   const api = instance.api as Record<string, unknown>
@@ -841,8 +846,11 @@ function describe(entry: Entry, instance: PrimitiveInstance, parts: Bound[]) {
     }
     if (entry.secret && key === "query") {
       out[key] = "[redacted]"
-    } else if (entry.secret && key === "errors" && Array.isArray(value)) {
-      out[key] = value.map(() => "[redacted]")
+    } else if (key === "errors" && Array.isArray(value)) {
+      // A field's errors are its error parts' ids, for `aria-describedby`.
+      out[key] = value.map((error) =>
+        entry.secret ? "[redacted]" : errorText(parts, error)
+      )
     } else {
       out[key] = value
     }
