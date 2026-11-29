@@ -615,6 +615,8 @@ function createPopupLayer<
     onOpenChangeComplete?: (open: boolean, closed?: PopupClose<Reason>) => void
     // Escape when this is the topmost layer. Closes by default.
     onEscape?: (event: KeyboardEvent) => void
+    // Whether Escape is this popup's while it's the topmost layer. When not, the page keeps the key.
+    takesEscape?: () => boolean
     // Runs when the popup shows, with its layer. Returns a cleanup for when it hides.
     onShow?: (layer: Layer) => (() => void) | void
     // Elements that stay usable while the popup makes the page inert, like a
@@ -1219,6 +1221,7 @@ function createPopupLayer<
           }),
         })
       },
+      takesEscape: options.takesEscape,
       onEscape: (event) => {
         event.preventDefault()
         if (options.onEscape) {

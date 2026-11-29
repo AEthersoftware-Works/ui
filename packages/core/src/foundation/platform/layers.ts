@@ -41,6 +41,8 @@ type Layer = {
     strict?: boolean
   ) => HTMLElement | undefined
   onEscape?: (event: KeyboardEvent) => void
+  // Whether Escape is the layer's right now. When not, the page keeps the key.
+  takesEscape?: () => boolean
   onOutsidePress?: (event: Event) => void
   onBlur?: (event: FocusEvent) => void
   // Pauses keyboard shortcuts registered outside it, like a modal dialog does
@@ -481,7 +483,11 @@ function escapeTop(doc: Document, event: KeyboardEvent, from?: Layer) {
   const top = active()
     .filter((layer) => documentOf(layer) === doc)
     .at(-1)
-  if (!top?.onEscape || (from && top !== from)) {
+  if (
+    !top?.onEscape ||
+    top.takesEscape?.() === false ||
+    (from && top !== from)
+  ) {
     return
   }
   realm.escapeAt = performance.now()

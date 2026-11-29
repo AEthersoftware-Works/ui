@@ -202,14 +202,11 @@ function dialogApiBody(
       role: alert ? "alertdialog" : "dialog",
       rules: (core) => ({
         persistent: () => resolveElements(options().persistentElements),
+        // A non-modal dialog closes on Escape only while focus is inside it.
+        takesEscape: () =>
+          modal() !== false ||
+          !!core.popup.element()?.contains(activeElement()),
         onEscape(event) {
-          // A non-modal dialog closes on Escape only while focus is inside it.
-          if (
-            modal() === false &&
-            !core.popup.element()?.contains(activeElement())
-          ) {
-            return
-          }
           core.control.hide({ reason: "escape-key", event })
         },
         onShow(layer) {
