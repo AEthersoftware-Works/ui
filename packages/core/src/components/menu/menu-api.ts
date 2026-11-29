@@ -537,6 +537,7 @@ function menuApiBody(
           session++
           clearTimeout(hoverTimer)
           safeArea.stop()
+          typeahead.reset()
           children.forEach((child) =>
             child.hide({ reason: "parent-close", focus: false })
           )
