@@ -32,6 +32,17 @@ test("a label written on a part's button after it upgrades stays", async () => {
   expect(previous.getAttribute("aria-label")).toBe("Mois précédent")
 })
 
+test("a part's own label comes back once the label written on its button is removed", async () => {
+  defineCalendarElements()
+  document.body.innerHTML = `<ui-calendar month="2026-10"><ui-calendar-previous><button aria-label="Mois précédent">‹</button></ui-calendar-previous><ui-calendar-next><button>›</button></ui-calendar-next><ui-calendar-grid></ui-calendar-grid></ui-calendar>`
+  await wait()
+  const [previous, next] = document.querySelectorAll("button")
+  previous.removeAttribute("aria-label")
+  next.click()
+  await wait()
+  expect(previous.getAttribute("aria-label")).toBe("Previous month")
+})
+
 test("a copied calendar's grid label follows its month", async () => {
   defineCalendarElements()
   document.body.innerHTML = `<ui-calendar month="2026-10"><ui-calendar-next><button>›</button></ui-calendar-next><ui-calendar-grid></ui-calendar-grid></ui-calendar>`
