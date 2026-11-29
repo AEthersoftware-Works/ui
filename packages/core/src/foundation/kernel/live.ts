@@ -139,10 +139,15 @@ function applyAttrs(el: HTMLElement, attrs: Attrs, channel = "render") {
 /**
  * Lets go of an element, like a part leaving its owner: removes what `channel`
  * added, and puts back what it found there, like an author's `disabled`, even
- * where it wrote the same value.
+ * where it wrote the same value. What it wrote of `keep` stays, still its own.
  */
-function releaseAttrs(el: HTMLElement, channel: string) {
-  writeAttrs(el, {}, channel, true)
+function releaseAttrs(el: HTMLElement, channel: string, keep: string[] = []) {
+  const written = applied.get(el)?.[channel]
+  const kept: Attrs = {}
+  for (const name of keep) {
+    kept[name] = written?.get(name)
+  }
+  writeAttrs(el, kept, channel, true)
 }
 
 /**
