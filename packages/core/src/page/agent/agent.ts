@@ -231,11 +231,19 @@ function fromData(
         value?: unknown
         label?: string
         disabled?: boolean
+        element?: Element
       }
       if (entry.type === "group") {
         entry.items?.forEach(add)
-      } else if (entry.type !== "separator") {
-        push(entry.value, entry.label ?? "")
+      } else if (
+        entry.type !== "separator" &&
+        !(entry.element && isOffLimits([entry.element]))
+      ) {
+        push(
+          entry.value,
+          entry.label ??
+            (entry.element ? nameOf(entry.element) || String(entry.value) : "")
+        )
         if (entry.disabled === true) {
           disabled?.add(key(entry.value))
         }

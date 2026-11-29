@@ -305,6 +305,11 @@ function checkboxGroupApiBody(
     },
     subscribe: store.subscribe,
     internal: {
+      items: () =>
+        all().map((value) => {
+          const child = children.get(value)
+          return { value, element: child?.el, disabled: !!child?.disabled() }
+        }),
       reset() {
         const { value, defaultValue } = context.options()
         if (keepsValueOnReset(value, defaultValue)) {
@@ -465,7 +470,11 @@ const checkboxGroupPrimitive = /* @__PURE__ */ definePrimitive({
         }),
     }),
   }),
-  agent: { actions: ["setValue", "setAll"] },
+  agent: {
+    actions: ["setValue", "setAll"],
+    closed: true,
+    items: (api) => api.internal.items(),
+  },
 })
 /**
  * The type of `checkboxGroup`.
