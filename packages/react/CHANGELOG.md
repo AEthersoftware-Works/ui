@@ -1,5 +1,12 @@
 # @ui-sdk/react
 
+## 0.1.0-beta.21
+
+### Patch Changes
+
+- 795748d: A `TreeGroup` inside a component of your own, like a styled wrapper, makes its `TreeItem` a branch, as it already does in Solid and Svelte. Before, the item stayed a leaf unless it had `branch`.
+- Updated @ui-sdk/core to 0.1.0-beta.21
+
 ## 0.1.0-beta.20
 
 ### Patch Changes
