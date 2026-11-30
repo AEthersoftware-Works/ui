@@ -2616,6 +2616,11 @@ function createAgent(
         }
         args = [[args[0]], ...args.slice(1)]
       }
+      // A closed list's other set of its items, like a tree's expanded ones,
+      // takes labels and refuses names it doesn't have, like its value.
+      const ofItems =
+        action === "setValue" ||
+        (closed && !!listKey && Array.isArray(state[listKey]))
       // The disabled items this step saw while it opened the list, if it did.
       let whileOpen: Set<string> | undefined
       const seeOpen = (found: Set<string>, open: Bound[]) => {
@@ -2693,7 +2698,7 @@ function createAgent(
             (items.length || data || opens) &&
             closed &&
             action !== "setQuery" &&
-            !holds(args[0])
+            (entry.secret || !holds(args[0]))
           ) {
             throw wrongGuess(
               `No item "${args[0]}" in ${name}. Its items: ${
@@ -2733,7 +2738,7 @@ function createAgent(
       }
       // Each label in a list of values, like a multiple combobox's ["Theo Laurent"], the same way.
       if (
-        action === "setValue" &&
+        ofItems &&
         Array.isArray(args[0]) &&
         args[0].some((value) => typeof value === "string")
       ) {
@@ -2759,26 +2764,33 @@ function createAgent(
       }
       // A closed list refuses values it doesn't have in a list or an object too.
       const elementOf = internalOf(instance)?.elementOf
-      if (
-        action === "setValue" &&
-        closed &&
-        args[0] != null &&
-        typeof args[0] !== "string"
-      ) {
+      if (ofItems && closed && args[0] != null && typeof args[0] !== "string") {
         const known = new Set<string>()
         const data = dataOf(entry, instance, undefined, known)
         const items = await listItems(entry, instance, askToOpen, seeOpen)
         for (const item of items) {
           known.add(item.value)
         }
+        // An item the set already holds stays, like a checked file the list no
+        // longer shows. A secret one's set isn't the agent's to test names against.
+        const kept = (value: unknown) =>
+          !entry.secret &&
+          (action === "setValue"
+            ? holds(value)
+            : [state[listKey!]]
+                .flat()
+                .some((held) => held != null && key(held) === key(value)))
         const unknown = (Array.isArray(args[0]) ? args[0] : [args[0]]).find(
           (value) =>
-            !known.has(key(value)) && !holds(value) && !elementOf?.(key(value))
+            !known.has(key(value)) && !kept(value) && !elementOf?.(key(value))
         )
-        if (
-          (items.length || elementOf || data || opens) &&
-          unknown !== undefined
-        ) {
+        // A tree built from its children knows only the items on the page, not
+        // one in a collapsed branch, so only data tells a name its set lacks.
+        const listed =
+          action === "setValue"
+            ? items.length || elementOf || data || opens
+            : data
+        if (listed && unknown !== undefined) {
           throw wrongGuess(
             `No item ${JSON.stringify(unknown)} in ${entry.label ?? entry.component} (${entry.ref}).`
           )
