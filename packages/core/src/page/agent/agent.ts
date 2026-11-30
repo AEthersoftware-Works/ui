@@ -451,14 +451,26 @@ const isItem = (part: Bound) =>
 // The items on the page, named by their trigger when they have one, like an
 // accordion's sections, else by their text.
 function renderedItems(parts: Bound[]) {
+  const triggers = new Map(
+    parts
+      .filter((part) => part.slot === "trigger")
+      .map((part) => [part.key, part.el])
+  )
+  const links = parts.filter((part) => part.slot === "link")
+  // An item holding a link and no trigger, like a navigation menu's
+  // top-level link, opens nothing.
   const items = inDocumentOrder(
-    parts.filter((part) => isItem(part) && reachable(part.el))
+    parts.filter(
+      (part) =>
+        isItem(part) &&
+        reachable(part.el) &&
+        (triggers.has(part.key) ||
+          !links.some((link) => part.el.contains(link.el)))
+    )
   )
   const nested = items.map((part) => part.el)
   return items.map((part) => {
-    const el =
-      parts.find((other) => other.slot === "trigger" && other.key === part.key)
-        ?.el ?? part.el
+    const el = triggers.get(part.key) ?? part.el
     return { value: part.key, label: textOf(el, nested) || nameOf(el) }
   })
 }
