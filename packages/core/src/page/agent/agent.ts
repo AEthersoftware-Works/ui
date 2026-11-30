@@ -2275,10 +2275,14 @@ function createAgent(
     // its row text is what the step says, or the steps after it don't run.
     if (action === "expect") {
       const state = instance.get() as Record<string, unknown>
-      const key = fieldKey(
-        stateKeys(entry, state).filter((key) => key in state)
-      )
-      const held = key ? state[key] : undefined
+      // A reading nothing sets, like a progress bar's, is its value too, as the snapshot shows it.
+      const reading =
+        "value" in state &&
+        typeof (instance.api as Record<string, unknown>).setValue !== "function"
+      const key =
+        fieldKey(stateKeys(entry, state).filter((key) => key in state)) ??
+        (reading ? "value" : undefined)
+      const held = key ? (state[key] ?? null) : undefined
       const name = `${entry.label ?? entry.component} (${entry.ref})`
       // Guesses at a private value would read it, one check at a time.
       if (redact(entry, held) !== held) {

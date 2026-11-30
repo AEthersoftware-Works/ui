@@ -25,6 +25,7 @@ import { menu } from "../src/components/menu/menu"
 import { numberInput } from "../src/components/number-input/number-input"
 import { pagination } from "../src/components/pagination/pagination"
 import { passwordInput } from "../src/components/password-input/password-input"
+import { meter } from "../src/components/meter/meter"
 import { progress } from "../src/components/progress/progress"
 import { attrs, bind, partState } from "../src/foundation/kernel/part"
 import { definePrimitive } from "../src/foundation/kernel/primitive"
@@ -1857,6 +1858,28 @@ describe("agent", () => {
       max: 4,
     })
   })
+
+  test.each([
+    ["progress", progress],
+    ["meter", meter],
+  ] as const)(
+    "expect checks a %s's reading, the value the snapshot shows",
+    async (_, create) => {
+      const agent = createAgent()
+      const instance = create({ id: "storage", value: 60 })
+      const el = document.body.appendChild(document.createElement("div"))
+      el.setAttribute("aria-label", "Storage")
+      cleanups.push(bind(instance.part("root"), el), () => instance.destroy())
+      const held = await agent.act({
+        steps: [{ ref: "Storage", action: "expect", args: [60] }],
+      })
+      expect(held.error).toBeUndefined()
+      const other = await agent.act({
+        steps: [{ ref: "Storage", action: "expect", args: [40] }],
+      })
+      expect(other.error?.message).toMatch(/Storage \(c\d+\) is 60, not 40\./)
+    }
+  )
 
   test("a step without a ref or an action fails with a message the model can act on", async () => {
     const agent = createAgent()
