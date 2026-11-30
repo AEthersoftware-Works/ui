@@ -82,8 +82,8 @@ const namersOf = (el: Element) => {
 }
 
 // An element's accessible name without what `data-agent-hidden` keeps from
-// agents: a heading inside one names nothing, and one that holds some names
-// with its other text.
+// agents, or a `data-agent-secret` source: a heading inside one names nothing,
+// and one that holds some names with its other text.
 function nameOf(el: Element) {
   const by = namersOf(el)
   const labels = labelElements(el)
@@ -99,17 +99,25 @@ function nameOf(el: Element) {
     [...source.querySelectorAll("[aria-labelledby]")].flatMap(namersOf)
   )
   const read = [...sources, ...within]
+  const marked = (source: Element) =>
+    source !== el && source.hasAttribute("data-agent-secret")
   if (
     !isOffLimits(read) &&
     !isSecret(legend) &&
-    !read.some((source) => source.querySelector("[data-agent-hidden]"))
+    !read.some(
+      (source) =>
+        marked(source) ||
+        source.querySelector("[data-agent-hidden], [data-agent-secret]")
+    )
   ) {
     return accessibleName(el)
   }
   const shown = (elements: Element[]) =>
     elements
-      .filter((each) => !isOffLimits([each]))
-      .map((each) => textOf(each))
+      .filter((each) => !isOffLimits([each]) && !marked(each))
+      .map((each) =>
+        textOf(each, [...each.querySelectorAll("[data-agent-secret]")])
+      )
       .join(" ")
       .trim()
   return (
