@@ -1454,9 +1454,17 @@ function createPopupLayer<
     }
     // A popup inside this one that showed first, like nested dialogs mounted
     // open in one commit, shows again, so it lands above this one and nests under it.
-    for (const other of activeLayers()) {
-      const shows = showsAgain.get(other)
-      if (other !== own && shows?.inside(el)) {
+    // Only the nearest ones: each shows the popups inside it again in turn.
+    const inside = activeLayers().filter(
+      (other) => other !== own && showsAgain.get(other)?.inside(el)
+    )
+    for (const other of inside) {
+      const shows = showsAgain.get(other)!
+      const nested = inside.some(
+        (mid) =>
+          mid !== other && mid.el instanceof HTMLElement && shows.inside(mid.el)
+      )
+      if (!nested) {
         shows.again()
       }
     }
