@@ -948,7 +948,10 @@ function describe(entry: Entry, instance: PrimitiveInstance, parts: Bound[]) {
   ) {
     const asks = parts
       .find(
-        (part) => part.slot !== "segment" && part.el.matches("input, textarea")
+        (part) =>
+          part.slot !== "segment" &&
+          part.slot !== "form-input" &&
+          part.el.matches("input, textarea")
       )
       ?.el.getAttribute("placeholder")
     if (asks) {
