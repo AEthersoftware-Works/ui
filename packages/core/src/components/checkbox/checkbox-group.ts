@@ -8,6 +8,7 @@ import {
   formInternals,
   hiddenInputStyle,
   isDisabled,
+  nameFromLegend,
   valueMissingMessage,
 } from "../../foundation/forms/form"
 import type { CheckedState } from "../../foundation/forms/toggle-control"
@@ -438,7 +439,9 @@ const checkboxGroupPrimitive = /* @__PURE__ */ definePrimitive({
           disabled: api.internal.setFormDisabled,
           subscribe: store.subscribe,
         })
+        const unname = nameFromLegend(el)
         return () => {
+          unname()
           unbind()
           el.removeEventListener("click", onClick)
         }

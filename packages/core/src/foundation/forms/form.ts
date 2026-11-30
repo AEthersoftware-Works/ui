@@ -606,6 +606,27 @@ function nameFromLabels(el: HTMLElement, target: HTMLElement = el) {
     : () => {}
 }
 
+// A field set's legend names only the <fieldset>, so a group inside it, like a
+// radio group, takes the legend's name when nothing else names it. A label
+// pointing at a form-associated group still comes first.
+const setSelector = 'fieldset, [data-slot="field-set"]'
+function nameFromLegend(el: HTMLElement) {
+  return labelledBy(el, () => {
+    const labels = formInternals(el) ? labelsOf(el) : []
+    const set = el.parentElement?.closest<HTMLElement>(setSelector)
+    if (labels.length || !set || el instanceof HTMLFieldSetElement) {
+      return labels
+    }
+    return [
+      ...set.querySelectorAll<HTMLElement>(
+        ':scope > legend, [data-slot="field-legend"]'
+      ),
+    ].filter(
+      (legend) => legend.closest(setSelector) === set && !legend.contains(el)
+    )
+  })
+}
+
 // The <label> elements that name a labelable element, in document order,
 // like its `labels`. Chromium finds those by walking the whole document on
 // every read, which made mounting many controls quadratic. Only a label
@@ -640,10 +661,14 @@ function labelledBy(
   let written: string | undefined
   const update = () => {
     const current = el.getAttribute("aria-labelledby")
-    if (
-      el.hasAttribute("aria-label") ||
-      (current !== null && current !== written)
-    ) {
+    if (current !== null && current !== written) {
+      return
+    }
+    if (el.hasAttribute("aria-label")) {
+      if (written !== undefined) {
+        el.removeAttribute("aria-labelledby")
+      }
+      written = undefined
       return
     }
     const labels = findLabels()
@@ -724,6 +749,7 @@ export {
   labelledBy,
   labelsOf,
   nameFromLabels,
+  nameFromLegend,
   onValidityChange,
   setComponentValidity,
   submitImplicitly,
