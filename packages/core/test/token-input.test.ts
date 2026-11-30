@@ -110,6 +110,27 @@ describe("setValue", () => {
     instance.api.setValue(["Plan later"])
     expect(internal.selection()).toEqual({ start: 10, end: 10 })
   })
+
+  test.each([
+    ["setValue", [{ type: "mention", value: "ada" }]],
+    ["setValue", [3]],
+    ["insert", { type: "mention", value: "ada" }],
+    ["insert", 3],
+    ["insert", undefined],
+  ])("%s with %j throws before the value changes", (method, value) => {
+    const seen: unknown[] = []
+    const instance = tokenInput({
+      id: "s",
+      defaultValue: ["Ask "],
+      onValueChange: (next) => seen.push(next),
+    })
+    const call = instance.api[method as "setValue" | "insert"] as (
+      value: unknown
+    ) => unknown
+    expect(() => call(value)).toThrow(TypeError)
+    expect(instance.api.getValue()).toEqual(["Ask "])
+    expect(seen).toEqual([])
+  })
 })
 
 describe("static markup", () => {

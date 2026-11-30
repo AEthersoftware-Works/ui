@@ -19,6 +19,7 @@ import type {
 } from "./token-input"
 import {
   defaultCodec,
+  checkValue,
   isToken,
   normalizeValue,
   offsetText,
@@ -464,6 +465,7 @@ function tokenInputApiBody(
       value: TokenInputValue,
       { reason = "imperative", event }: TokenInputChangeOptions = {}
     ) => {
+      checkValue(value)
       const next = normalizeValue(value)
       return commit(next, {
         reason,
@@ -488,6 +490,7 @@ function tokenInputApiBody(
         resolve?: PromiseLike<void | Partial<TokenInsert>>
       } = {}
     ) {
+      checkValue([content].flat())
       const length = valueLength(committed)
       const range =
         typeof at === "object"
