@@ -2455,11 +2455,7 @@ function createAgent(
         entry.agent?.closed && !internalOf(instance)?.allowCustomValue?.()
       const opens = "setOpen" in (instance.api as object)
       // A number from text, like "90 days" on a slider, since a slider or number field given text would hold no number.
-      const state = instance.get() as {
-        value?: unknown
-        min?: unknown
-        max?: unknown
-      }
+      const state = instance.get() as Record<string, unknown>
       const key = keyFor(instance)
       // A value it already holds stays, like a chip whose item the list no longer shows.
       const holds = (value: unknown) =>
@@ -2576,6 +2572,26 @@ function createAgent(
         typeof args[0] === "string" &&
         typeof entry.options?.value !== "function"
       ) {
+        args = [[args[0]], ...args.slice(1)]
+      }
+      // Another set of a list, like a tree's checked items or a command's
+      // pages, takes one value as a list of one, and nothing else that isn't
+      // a list. One that reads text itself, like a layout's "60,40", doesn't.
+      const listKey =
+        action !== "setValue" && /^set[A-Z]/.test(action)
+          ? action[3].toLowerCase() + action.slice(4)
+          : undefined
+      if (
+        listKey &&
+        Array.isArray(state[listKey]) &&
+        !Array.isArray(args[0]) &&
+        typeof entry.options?.[listKey] !== "function"
+      ) {
+        if (typeof args[0] !== "string") {
+          throw new Error(
+            `${action} on ${entry.label ?? entry.component} (${entry.ref}) takes a list, not ${JSON.stringify(args[0]) ?? "nothing"}.`
+          )
+        }
         args = [[args[0]], ...args.slice(1)]
       }
       // The disabled items this step saw while it opened the list, if it did.
