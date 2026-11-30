@@ -677,6 +677,12 @@ function treeApiBody(
     if (expanded.includes(key) === opening && !loads.has(key)) {
       return false
     }
+    // An item with no children has nothing to show. One not rendered yet, like
+    // one inside a collapsed branch, may still be a branch.
+    const known = !!itemProps(key) || !!fromData()?.byKey.has(key)
+    if (opening && known && !isBranch(key)) {
+      return false
+    }
     if (opening && needsLoad(key)) {
       return load(key, why)
     }

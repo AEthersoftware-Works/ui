@@ -2446,6 +2446,12 @@ function createAgent(
           `${action} on ${entry.label ?? entry.component} (${entry.ref}) takes one of its items: ${items?.map((item) => item.label).join(", ") || "none"}.`
         )
       }
+      // An expand or collapse takes one item or panel, and the api would hold a list as one.
+      if (/^(expand|collapse|toggle)$/.test(action) && Array.isArray(args[0])) {
+        throw new Error(
+          `${action} on ${entry.label ?? entry.component} (${entry.ref}) takes one item, not a list.`
+        )
+      }
       // Command's `run` takes one of its commands. Another component's own `run` takes what it says.
       const runsCommand = action === "run" && entry.component === "command"
       // A run with no command runs the highlighted one, so it's named here, where its marks are read
@@ -3080,10 +3086,36 @@ function createAgent(
       // makes a change itself a moment later.
       const turnedDown =
         goal && sameValue(now, goal.value) ? undefined : refused
+      // An expand or collapse with nowhere to go, like a leaf's expand or a
+      // panel that can't collapse, moved nothing. One already there did as asked.
+      const checks = instance.api as {
+        isExpanded?: (value: unknown) => boolean
+        isCollapsed?: (value: unknown) => boolean
+      }
+      // A panel the group doesn't have is neither, so either fails.
+      const has = (panel: unknown) => {
+        const { ids = [] } = instance.get() as { ids?: unknown[] }
+        return typeof panel === "number"
+          ? Number.isInteger(panel) && panel >= 0 && panel < ids.length
+          : ids.includes(panel)
+      }
+      const expanded =
+        result !== false || !/^(expand|collapse)$/.test(action)
+          ? undefined
+          : checks.isExpanded
+            ? checks.isExpanded(args[0])
+            : checks.isCollapsed
+              ? has(args[0])
+                ? !checks.isCollapsed(args[0])
+                : null
+              : undefined
+      const stuck = expanded !== undefined && expanded !== (action === "expand")
       // A private component says nothing of what it holds, not even that it stayed.
       if (
         !secret &&
-        (turnedDown !== undefined || (result === false && moves.test(action)))
+        (turnedDown !== undefined ||
+          (result === false && moves.test(action)) ||
+          stuck)
       ) {
         // A page can turn a move down and make it itself a moment later, like
         // a router that owns the page number, so it gets the same second.
