@@ -81,6 +81,9 @@ const ItemKey: InjectionKey<
     group?: string
   }
 > = Symbol("menu-item")
+// A radio group's controlled value, which its items' indicators read.
+const RadioValueKey: InjectionKey<() => string | null | undefined> =
+  Symbol("menu-radio-value")
 
 type OpenDetails = ChangeDetails<MenuOpenChangeReason>
 type PayloadDetails = ChangeDetails<MenuPayloadChangeReason>
@@ -397,7 +400,15 @@ const MenuCheckboxItem = /* @__PURE__ */ withElement(
     setup(props, { emit }) {
       const menu = useMenu()
       menu.instance.use(menuCheckable)
-      provide(ItemKey, () => ({ item: "checkbox-item", itemKey: props.value }))
+      // A controlled item changes `checked` without writing the store its
+      // indicator selects, so the indicator reads the prop to follow it.
+      provide(
+        ItemKey,
+        () => (
+          orModel(props.checked, props.modelValue),
+          { item: "checkbox-item", itemKey: props.value }
+        )
+      )
       const item = () => ({
         ...copyProps(props),
         checked: orModel(props.checked, props.modelValue),
@@ -457,6 +468,7 @@ const MenuRadioGroup = /* @__PURE__ */ withElement(
       const name = props.name ?? generated
       // Its items and label take its `name`.
       provideProps(menuPrimitive, "radio-group", () => ({ name }))
+      provide(RadioValueKey, () => orModel(props.value, props.modelValue))
       const group = () => ({
         value: orModel(props.value, props.modelValue),
         defaultValue: props.defaultValue,
@@ -505,11 +517,14 @@ const MenuRadioItem = /* @__PURE__ */ withElement(
       if (!group) {
         throw new Error("<MenuRadioItem> must be used inside <MenuRadioGroup>.")
       }
-      provide(ItemKey, () => ({
-        item: "radio-item",
-        itemKey: props.value,
-        group,
-      }))
+      const groupValue = inject(RadioValueKey)!
+      provide(
+        ItemKey,
+        () => (
+          groupValue(),
+          { item: "radio-item", itemKey: props.value, group }
+        )
+      )
       const item = () => ({ ...copyProps(props), group })
       return usePart(menu, "radio-item", item)
     },
