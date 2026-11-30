@@ -854,6 +854,7 @@ function comboboxApiBody(
     loading: () => store.get().status === "loading",
     shown: () => store.get().open,
     silent: () => elements(context, "status").length > 0,
+    empty: () => elements(context, "empty").length > 0,
     announcement: () => options().announcement,
   })
 
