@@ -112,6 +112,8 @@ const placeOf = new WeakMap<AgentComponent, string[]>()
 const leftFrom = new WeakMap<AgentComponent, number>()
 const partsOf = new WeakMap<PrimitiveInstance, ReadonlyMap<string, Part>>()
 const optionsOf = new WeakMap<PrimitiveInstance, () => object>()
+// The key of each component whose change the app canceled in the agent's step.
+const canceled = new Map<string, string>()
 // What an agent's step changed on a key its component commits, like a
 // slider's value, with no commit since, and the value before the step.
 type Uncommitted = Map<string, { details: Details; from: unknown }>
@@ -733,6 +735,11 @@ function install() {
   watchers.add = watch
   watchers.change = report
   watchers.commit = settle
+  watchers.cancel = (id, key, source) => {
+    if (source === "agent") {
+      canceled.set(id, key)
+    }
+  }
   watchEarlier()
 }
 
@@ -757,6 +764,7 @@ function elementsOf(ref: string) {
 export {
   bound,
   type Bound,
+  canceled,
   commitStep,
   componentLabel,
   elementsOf,

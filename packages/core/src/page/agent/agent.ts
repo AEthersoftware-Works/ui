@@ -22,6 +22,7 @@ import {
 import { guardedActions } from "./guard"
 import {
   bound,
+  canceled,
   commitStep,
   componentLabel,
   rowElementOf,
@@ -2925,6 +2926,7 @@ function createAgent(
     const setKey = goal?.key
     const was = setKey ? before[setKey] : undefined
     let result: unknown
+    canceled.clear()
     try {
       result = asAgent(run)
     } catch (error) {
@@ -2935,6 +2937,8 @@ function createAgent(
         `${action} on ${entry.label ?? entry.component} (${entry.ref}) failed: [redacted]`
       )
     }
+    // Read before any wait, while another agent's step can't clear it.
+    const refused = canceled.get(entry.id)
     // Some calls settle later, like a popup's `open()`, which resolves once it
     // closes. One that fails before the step ends fails the step. One that
     // fails later is the page's, unhandled as if the page had made the call.
@@ -3039,8 +3043,16 @@ function createAgent(
           `${action} on ${entry.label ?? entry.component} (${entry.ref}) took ${JSON.stringify(now)}, not ${JSON.stringify(args[0])}${steps && `: ${steps}`}. It is ${JSON.stringify(now)} now.`
         )
       }
+      // A change the app canceled, like a crop or an accordion's item, fails
+      // the step, unless the value already is what it asked for or the app
+      // makes a change itself a moment later.
+      const turnedDown =
+        goal && sameValue(now, goal.value) ? undefined : refused
       // A private component says nothing of what it holds, not even that it stayed.
-      if (result === false && !secret && moves.test(action)) {
+      if (
+        !secret &&
+        (turnedDown !== undefined || (result === false && moves.test(action)))
+      ) {
         // A page can turn a move down and make it itself a moment later, like
         // a router that owns the page number, so it gets the same second.
         const still = () => {
@@ -3060,9 +3072,11 @@ function createAgent(
           await frames()
         }
         if (still()) {
-          const key = stateKeys(entry, before).find(
-            (key) => key !== "open" && key in before
-          )
+          const key =
+            turnedDown ??
+            stateKeys(entry, before).find(
+              (key) => key !== "open" && key in before
+            )
           throw new Error(
             `${action} on ${entry.label ?? entry.component} (${entry.ref}) changed nothing${key ? `: it is still ${JSON.stringify(redact(entry, before[key], key) ?? null)}` : ""}.`
           )

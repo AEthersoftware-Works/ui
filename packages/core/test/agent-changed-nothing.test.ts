@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test } from "vitest"
+import { accordion } from "../src/components/accordion/accordion"
 import { fileInput } from "../src/components/file-input/file-input"
 import { input } from "../src/components/input/input"
 import { menubar } from "../src/components/menubar/menubar"
@@ -186,4 +187,36 @@ test("a private field's increment at the max says nothing", async () => {
   expect(outcome.steps).toEqual([
     { step: 0, ref: expect.any(String), result: false },
   ])
+})
+
+function mountAccordion(options: Parameters<typeof accordion>[0]) {
+  const instance = accordion(options)
+  const item = document.body.appendChild(document.createElement("div"))
+  const trigger = item.appendChild(document.createElement("button"))
+  trigger.textContent = "Refunds"
+  cleanups.push(
+    bind(instance.part("item", { value: "refunds" }), item),
+    bind(instance.part("trigger", { value: "refunds" }), trigger),
+    () => instance.destroy()
+  )
+  return instance
+}
+
+test("an open the app cancels fails and says what the accordion holds", async () => {
+  const faq = mountAccordion({ id: "faq", onValueChange: refusesAgents })
+  const outcome = await createAgent().act({
+    steps: [{ ref: "accordion", action: "open", args: ["refunds"] }],
+  })
+  expect(outcome.error?.message).toMatch(
+    /open on .+ \(c\d+\) changed nothing: it is still \[\]\./
+  )
+  expect(faq.get().value).toEqual([])
+})
+
+test("an open of a section that is open already passes", async () => {
+  mountAccordion({ id: "faq", defaultValue: ["refunds"] })
+  const outcome = await createAgent().act({
+    steps: [{ ref: "accordion", action: "open", args: ["refunds"] }],
+  })
+  expect(outcome.ok).toBe(true)
 })

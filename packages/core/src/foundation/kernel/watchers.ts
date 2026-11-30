@@ -45,6 +45,7 @@ const watchers: {
     value: unknown,
     details: { reason: string; source: ChangeSource }
   ) => void
+  cancel?: (id: string, key: string, source: ChangeSource) => void
 } = {}
 
 // Instances made in a browser before anything watched, with how to start
