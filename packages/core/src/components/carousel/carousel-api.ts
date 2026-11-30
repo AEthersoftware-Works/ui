@@ -483,6 +483,15 @@ function carouselApiBody(
     position: number,
     cause: { touch: boolean; event?: Event }
   ) {
+    // A resize scrolls the viewport before its observer measures it, and the
+    // old pages would read that as a move to another page.
+    const viewport = element("viewport")
+    const size = axis().vertical
+      ? viewport?.clientHeight
+      : viewport?.clientWidth
+    if (measureQueued || (size !== undefined && size !== viewportSize)) {
+      return measure()
+    }
     const wasRtl = isRtl
     if (followDirection() !== wasRtl && motion) {
       position = motion.position()
