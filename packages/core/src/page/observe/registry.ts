@@ -424,9 +424,17 @@ function labelOf(parts: Bound[], entry?: Entry) {
       ? found[0].el
       : found.find((part) => !part.key)?.el
   }
+  // An item's label, like a tree's only one, names the item, not what holds it.
+  const ownLabel = () => {
+    const el = first("label")
+    const key = parts.find((part) => part.el === el)?.key
+    return parts.some((part) => part.slot === "item" && part.key === key)
+      ? undefined
+      : el
+  }
   const text = (el: Element | undefined) =>
     (el && textOf(el).slice(0, 80)) || undefined
-  const label = text(first("label"))
+  const label = text(ownLabel())
   if (label) {
     return label
   }
