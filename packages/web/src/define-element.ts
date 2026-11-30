@@ -1725,6 +1725,7 @@ function defineRootElement<P extends Primitive>(
       }
 
       unregister(part: Part) {
+        this.#parts.delete(part)
         part.unwatch?.()
         part.unwatch = undefined
         part.observer?.disconnect()
@@ -1739,7 +1740,6 @@ function defineRootElement<P extends Primitive>(
         part.disconnect?.()
         part.disconnect = undefined
         this.#restore(part)
-        this.#parts.delete(part)
         registered.delete(part)
         this.#pending.delete(part)
         handOver(part)
@@ -1766,7 +1766,7 @@ function defineRootElement<P extends Primitive>(
       // attributes, like toolbar items on their group's `disabled`, so they
       // read their props again and sync too.
       update(part: Part, rebind: boolean) {
-        if (this.#pending.has(part)) {
+        if (this.#pending.has(part) || !this.#parts.has(part)) {
           return
         }
         this.#rewatch(part, rebind)
