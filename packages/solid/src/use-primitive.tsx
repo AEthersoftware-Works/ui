@@ -244,6 +244,33 @@ function readPart<T>(
   return read()
 }
 
+// A store changes an object option in place, like `draft.crop.x = 0.3`, and
+// hands on the same object, so only its fields say the options changed.
+function storeFields(options: Record<string, unknown>) {
+  let fields: unknown[] | undefined
+  for (const key in options) {
+    const value = options[key] as Record<string | symbol, unknown>
+    if (
+      typeof value === "object" &&
+      value !== null &&
+      !Array.isArray(value) &&
+      value[$PROXY]
+    ) {
+      for (const field in value) {
+        ;(fields ??= []).push(value[field])
+      }
+    }
+  }
+  return fields
+}
+
+const sameFields = (a: unknown[] | undefined, b: unknown[] | undefined) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.length === b.length &&
+    a.every((value, index) => Object.is(value, b[index])))
+
 // Records with the same values, so a memo that builds a new but equal one
 // keeps its readers from running again.
 function sameRecord(a: Record<string, unknown>, b: Record<string, unknown>) {
@@ -935,11 +962,15 @@ function usePrimitive<P extends Primitive>(
     slots: primitive.slots as
       Record<string, Record<string, unknown>> | undefined,
   })
+  const fields = createMemo(() => storeFields(current()), {
+    equals: sameFields,
+    name: "store fields",
+  })
   // Keeps callbacks fresh and hands the options to the instance, for its
   // own listeners, from the first change after the ones it was made with.
   // Untracked, since the instance reads a store's items as it takes a new list.
   createEffect(
-    current,
+    () => (fields(), current()),
     (next) => {
       const made = initial
       initial = undefined
