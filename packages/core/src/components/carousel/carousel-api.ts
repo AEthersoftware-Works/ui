@@ -803,7 +803,7 @@ function carouselApiBody(
     setPage: (
       page: number,
       { reason = "imperative", event }: CarouselPageOptions = {}
-    ) => go(page, reason, event),
+    ) => Number.isInteger(page) && go(page, reason, event),
     next: (options?: CarouselPageOptions) => step(1, options),
     canNext: () => canStep(1),
     canPrevious: () => canStep(-1),
