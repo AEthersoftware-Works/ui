@@ -1,5 +1,11 @@
 # @ui-sdk/react
 
+## 0.1.0-beta.22
+
+### Patch Changes
+
+- Updated @ui-sdk/core to 0.1.0-beta.22
+
 ## 0.1.0-beta.21
 
 ### Patch Changes

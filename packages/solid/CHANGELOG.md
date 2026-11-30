@@ -1,5 +1,12 @@
 # @ui-sdk/solid
 
+## 0.1.0-beta.22
+
+### Patch Changes
+
+- 09b5f96: Hydrate a server-rendered Select whose trigger comes through a component of your own that spreads its props.
+- Updated @ui-sdk/core to 0.1.0-beta.22
+
 ## 0.1.0-beta.21
 
 ### Patch Changes

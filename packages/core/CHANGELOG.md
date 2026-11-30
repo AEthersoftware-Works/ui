@@ -1,5 +1,12 @@
 # @ui-sdk/core
 
+## 0.1.0-beta.22
+
+### Patch Changes
+
+- 83e116e: Leave `data-agent-secret` text out of the names agents read, inside a label, a legend or an element that names a control.
+- 0227ad1: Open a popup whose content waited hidden in the page, like a Solid Select's list, with fewer style and layout passes, and name an element from a plain-text label without reading styles.
+
 ## 0.1.0-beta.21
 
 ### Patch Changes
