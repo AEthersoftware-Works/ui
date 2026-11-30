@@ -213,8 +213,16 @@ function readCompiledAttribute(
   return parseAttribute(type, value)
 }
 
+// A parser reads an attribute's text, which can't hold an object or a list,
+// so the element keeps those as they were set on the property.
+const held = new WeakMap<HTMLElement, Record<string, unknown>>()
+
 // An option or prop from its attribute, undefined when it's missing.
 function readAttribute(el: HTMLElement, name: string, type: AttributeType) {
+  const own = held.get(el)
+  if (own && name in own) {
+    return own[name]
+  }
   return readCompiledAttribute(
     el,
     kebab(name),
@@ -229,11 +237,15 @@ function readAttributes(
   entries: ReturnType<typeof compileSchema>
 ) {
   const result: Record<string, unknown> = {}
-  if (!entries.length || !el.hasAttributes()) {
+  const own = held.get(el)
+  if (!entries.length || (!own && !el.hasAttributes())) {
     return result
   }
   for (const [name, attr, type, isPresence] of entries) {
-    const value = readCompiledAttribute(el, attr, type, isPresence)
+    const value =
+      own && name in own
+        ? own[name]
+        : readCompiledAttribute(el, attr, type, isPresence)
     if (value !== undefined) {
       result[name] = value
     }
@@ -276,6 +288,25 @@ function reflectAttributes(
         )
       },
       set(this: HTMLElement, value: unknown) {
+        const own = held.get(this)
+        const before = this.getAttribute(attribute)
+        if (
+          typeof type === "function" &&
+          typeof value === "object" &&
+          value !== null
+        ) {
+          held.set(this, { ...own, [name]: value })
+          if (before === null) {
+            changed(this, attribute)
+          } else {
+            this.removeAttribute(attribute)
+          }
+          return
+        }
+        const dropped = !!own && name in own
+        if (dropped) {
+          delete own[name]
+        }
         // A missing attribute takes the value from around the part, so `false` stays written.
         const removes =
           value === false &&
@@ -294,10 +325,26 @@ function reflectAttributes(
                 : String(value)
           )
         }
+        if (dropped && this.getAttribute(attribute) === before) {
+          changed(this, attribute)
+        }
       },
     })
   }
 }
+
+// Reads the options again after a property the element holds changed, as
+// an attribute change would.
+const changed = (el: HTMLElement, attribute: string) =>
+  (
+    el as {
+      attributeChangedCallback?: (
+        name: string,
+        previous: string | null,
+        value: string | null
+      ) => void
+    }
+  ).attributeChangedCallback?.(attribute, null, null)
 
 // A property set before the element upgraded is the element's own and hides
 // the accessor. Sets it again through the accessor.
