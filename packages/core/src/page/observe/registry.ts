@@ -532,11 +532,20 @@ function sectionsOf(parts: Bound[]) {
 
 // The row a component is on, when it's on one that isn't a header's or its own.
 function rowElementOf(parts: Bound[]) {
-  const el = (
+  const around = (part: Bound | undefined) =>
+    part?.el?.closest("li, tr, [role=row], [role=listitem]")
+  const triggers = parts.filter((part) => part.slot === "trigger")
+  // A popup the rows share, like one delete dialog, is on the row it opened
+  // from, and on none while closed, so a step naming a row never reaches it.
+  let row = around(
     parts.find((part) => part.slot === "trigger" || part.slot === "root") ??
-    parts[0]
-  )?.el
-  const row = el?.closest("li, tr, [role=row], [role=listitem]")
+      parts[0]
+  )
+  if (new Set(triggers.map((part) => part.key)).size > 1) {
+    const open = triggers.filter((part) => part.el.hasAttribute("data-open"))
+    const rows = new Set((open.length ? open : triggers).map(around))
+    row = rows.size === 1 ? [...rows][0] : undefined
+  }
   if (!row || headerRow(row) || parts.some((part) => part.el.contains(row))) {
     return
   }
