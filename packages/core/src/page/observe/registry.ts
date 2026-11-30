@@ -342,10 +342,14 @@ function remember(entry: Entry, parts: Bound[]) {
   entries.set(ref, entry)
 }
 
+// The map can hold parts out of the kernel's order, like a trigger menu's
+// input made again after its list.
 function bound(instance: PrimitiveInstance) {
-  return [...(partsOf.get(instance)?.values() ?? [])].filter(
-    (part) => part.el?.isConnected
-  ) as Bound[]
+  return (
+    [...(partsOf.get(instance)?.values() ?? [])] as (Part & { rank?: number })[]
+  )
+    .filter((part) => part.el?.isConnected)
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)) as Bound[]
 }
 
 // The parts every step on a component touches: the ones with no key, and
