@@ -439,6 +439,9 @@ function treeApiBody(
     (synced, state) => followUp(state, { ...state, ...synced })
   )
   let seen = store.get()
+  // A tree written as parts learns where an item sits once it renders, like
+  // one in a collapsed branch with keepMounted, so its current page waits.
+  let waiting: string | null = null
   function derive() {
     const state = store.get()
     const before = seen
@@ -452,12 +455,20 @@ function treeApiBody(
       (state.current !== before.current || dataArrived)
     ) {
       revealCurrent(state.current)
+    } else if (
+      waiting !== null &&
+      waiting === state.current &&
+      state.version !== before.version &&
+      itemProps(waiting)
+    ) {
+      revealCurrent(waiting)
     }
   }
   context.onDestroy(store.subscribe(derive))
 
   function revealCurrent(current: string) {
     const known = fromData()
+    waiting = known || itemProps(current) ? null : current
     const path = known
       ? known.tree.has(current)
         ? known.tree.ancestors(current)
@@ -489,6 +500,7 @@ function treeApiBody(
     store.set(first)
     store.set({ checks: checksFor(store.get()) })
     seen = store.get()
+    waiting = known ? null : state.current
   }
   if (store.get().checkable && store.get().mode !== "none") {
     warn(
