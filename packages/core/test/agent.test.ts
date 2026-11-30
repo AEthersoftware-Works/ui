@@ -5148,8 +5148,8 @@ describe("agent act behind a closed tab or section", () => {
     expect(screen.map((component) => [component.label, component.row])).toEqual(
       [
         ["Notes", undefined],
-        [undefined, "Jane"],
         ["Plan", undefined],
+        [undefined, "Jane"],
         [undefined, "Jane"],
       ]
     )
@@ -5521,8 +5521,8 @@ describe("agent act behind a closed tab or section", () => {
       steps: [
         {
           changes: [
-            { component: "pagination", key: "page", value: 3 },
             { label: "Order 3", key: "checked", value: true },
+            { component: "pagination", key: "page", value: 3 },
           ],
         },
       ],

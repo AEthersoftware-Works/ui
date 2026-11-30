@@ -462,6 +462,33 @@ function renderedItems(parts: Bound[]) {
   })
 }
 
+// Nodes in separate shadow roots don't compare, so each one is placed by
+// the hosts around it: a host comes before what its shadow root holds.
+function composedOrder(a: Node, b: Node) {
+  const path = (node: Node) => {
+    const nodes = [node]
+    for (
+      let root = node.getRootNode() as Node & { host?: Element };
+      root.host;
+      root = root.host.getRootNode()
+    ) {
+      nodes.unshift(root.host)
+    }
+    return nodes
+  }
+  const from = path(a)
+  const to = path(b)
+  let at = 0
+  while (at < from.length && at < to.length && from[at] === to[at]) {
+    at++
+  }
+  return at === from.length
+    ? -1
+    : at === to.length
+      ? 1
+      : documentOrder(from[at], to[at])
+}
+
 // `visibility: hidden` hides an element too. Chrome before 121 names the option `checkVisibilityCSS`.
 const visible = { visibilityProperty: true, checkVisibilityCSS: true }
 
@@ -1064,13 +1091,17 @@ function createAgent(
         keepOffPage(entry, entry.seen)
       }
     }
-    inDocumentOrder(
-      found.map(({ entry, parts }) => ({
-        entry,
-        el: parts.find((part) => isShown(part.el))!.el,
-      }))
-    ).forEach(({ entry }, index) => (entry.listed = index))
-    return found
+    const placed = found.map(({ entry, parts }) => ({
+      entry,
+      el: parts.find((part) => isShown(part.el))!.el,
+    }))
+    const ordered = placed.some(
+      ({ el }) => el.getRootNode() !== el.ownerDocument
+    )
+      ? placed.sort((a, b) => composedOrder(a.el, b.el))
+      : inDocumentOrder(placed)
+    ordered.forEach(({ entry }, index) => (entry.listed = index))
+    return found.sort((a, b) => a.entry.listed! - b.entry.listed!)
   }
   // The components on the page for `act` and `query`, read once until the
   // code next waits or the agent calls something: names and rows walk the
