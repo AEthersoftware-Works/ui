@@ -87,14 +87,21 @@ const namersOf = (el: Element) => {
 function nameOf(el: Element) {
   const by = namersOf(el)
   const labels = labelElements(el)
+  const legend =
+    el.localName === "fieldset"
+      ? [...el.children]
+          .filter((child) => child.localName === "legend")
+          .slice(0, 1)
+      : []
   const content = namedByContent.has(roleOf(el)) ? [el] : []
-  const sources = [...by, ...labels, ...content]
+  const sources = [...by, ...labels, ...legend, ...content]
   const within = sources.flatMap((source) =>
     [...source.querySelectorAll("[aria-labelledby]")].flatMap(namersOf)
   )
   const read = [...sources, ...within]
   if (
     !isOffLimits(read) &&
+    !isSecret(legend) &&
     !read.some((source) => source.querySelector("[data-agent-hidden]"))
   ) {
     return accessibleName(el)
@@ -109,6 +116,7 @@ function nameOf(el: Element) {
     shown(by) ||
     el.getAttribute("aria-label")?.trim() ||
     shown(labels) ||
+    (isSecret(legend) ? "" : shown(legend)) ||
     shown(content)
   )
 }

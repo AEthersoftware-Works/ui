@@ -77,6 +77,12 @@ function embeddedName(el: Element) {
   if (el.localName === "img") {
     return el.getAttribute("alt") ?? ""
   }
+  if (el.localName === "fieldset") {
+    const legend = [...el.children].find(
+      (child) => child.localName === "legend"
+    )
+    return legend ? contentOf(legend) : ""
+  }
   if (el.localName !== "svg") {
     return ""
   }

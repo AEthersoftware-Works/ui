@@ -523,7 +523,8 @@ const headerRow = (row: Element) =>
         cell.localName === "th" || cell.getAttribute("role") === "columnheader"
     ))
 
-const regions = "[role=tabpanel], [role=region], [role=group], fieldset"
+const regions =
+  "[role=tabpanel], [role=region], [role=group], fieldset, section"
 
 // The names of the labelled regions a component is in, so two with one
 // label, like a switch under Email and under Slack, are told apart.
