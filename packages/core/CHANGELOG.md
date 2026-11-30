@@ -1,5 +1,11 @@
 # @ui-sdk/core
 
+## 0.1.0-beta.23
+
+### Patch Changes
+
+- 51bada0: `web.css` keeps the text of a focused Date Input or Time Input segment readable on a page that sets its own `::selection` color. Before, the selected text took the page's color, which could match the segment's fill.
+
 ## 0.1.0-beta.22
 
 ### Patch Changes
