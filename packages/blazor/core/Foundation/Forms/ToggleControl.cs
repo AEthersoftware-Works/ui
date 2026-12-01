@@ -20,7 +20,7 @@ public sealed class ToggleState
 
     public bool FormDisabled { get; init; }
 
-    public bool IsDisabled => Disabled || FormDisabled;
+    public bool IsDisabled => FormAssociation.IsDisabled(Disabled, FormDisabled);
 }
 
 public sealed class CheckboxSnapshot

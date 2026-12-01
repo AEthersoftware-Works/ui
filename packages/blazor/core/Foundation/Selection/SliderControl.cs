@@ -116,8 +116,8 @@ public sealed class SliderControl
             (min, max) = (max, min);
         }
 
-        var stepped = step <= 0 ? value : min + Math.Round((value - min) / step) * step;
-        return Math.Min(max, Math.Max(min, stepped));
+        var stepped = UiSdk.Core.Foundation.Number.NumberRange.Step(value, min, step);
+        return UiSdk.Core.Foundation.Number.NumberRange.Clamp(stepped, min, max);
     }
 }
 

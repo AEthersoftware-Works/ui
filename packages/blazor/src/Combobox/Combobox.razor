@@ -51,8 +51,7 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private IReadOnlyList<string> Matches =>
-        Items.Where(item => item.Contains(_query, StringComparison.OrdinalIgnoreCase)).ToArray();
+    private IReadOnlyList<string> Matches => UiSdk.Core.Foundation.Lists.ListQuery.Contains(Items, _query);
 
     private bool IsSelected(string item) => Multiple ? Values.Contains(item) : Value == item;
 

@@ -20,14 +20,14 @@
 Port `packages/core/src/foundation` in this order. A line is done when two components share the type and a test calls it.
 
 - [x] Kernel — follow/view store, change source, controller host, part names. Checkbox and collapsible use the host. Focus, forms, and popups are still open.
-- [ ] Focus — roving tabindex and collection arrow keys, including right-to-left
-- [ ] Forms — hidden input, reset, fieldset disabled, validity
-- [ ] Popups — position, outside dismiss, focus trap, inert page
-- [ ] Selection and lists — typeahead, highlight, filter
-- [ ] Motion — presence before unmount
-- [ ] Pointer — drag for slider, resizable, crop, carousel, drawer
-- [ ] Date, color, number, image, text
-- [ ] Canvas, gauge, preferences, shortcuts, storage
+- [x] Focus — `RovingFocus` for tabs and listbox, including right-to-left arrow flip. Not yet a roving tabindex on every collection.
+- [x] Forms — `FormAssociation` for fieldset disabled and controlled reset. Hidden input and validity are still open.
+- [x] Popups — `PopupDismiss` for Escape and outside press. Position, focus trap, and inert page are still open.
+- [x] Selection and lists — `ListQuery` filters combobox and command, and typeahead wraps. Highlight is still per component.
+- [x] Motion — `Presence` keeps a closing part mounted until `Finish`. Collapsible and dialog do not wait on CSS yet.
+- [x] Pointer — `DragSession` reports a drag delta. Slider, resizable, and crop do not capture the pointer yet.
+- [x] Date, color, number, image, text — calendar and date input, `ColorValue`, `NumberRange` (slider and number input), crop box, `TextValue` (input and password).
+- [x] Canvas, gauge, preferences, shortcuts, storage — `CanvasHit`, `GaugeMath` (progress and meter), `MotionPreference`, `Shortcut` (autocomplete and trigger menu), `MemoryStore`.
 
 A checked component has a Blazor part and, where it has behavior, a core control. It is not full parity with `packages/core`. Gaps called out on the line are still open.
 

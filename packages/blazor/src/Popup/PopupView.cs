@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using UiSdk.Core.Foundation.Disclosure;
+using UiSdk.Core.Foundation.Popups;
 
 namespace UiSdk.Blazor;
 
@@ -71,7 +72,7 @@ public class PopupView : ComponentBase, IDisposable
 
     public Task Close()
     {
-        if (Dismissible)
+        if (PopupDismiss.AllowsEscape(Dismissible))
         {
             _control.Close();
         }

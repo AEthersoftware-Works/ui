@@ -23,6 +23,5 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private bool Visible =>
-        string.IsNullOrWhiteSpace(Query) || Value.Contains(Query, StringComparison.OrdinalIgnoreCase);
+    private bool Visible => UiSdk.Core.Foundation.Lists.ListQuery.Contains([Value], Query).Count == 1;
 }

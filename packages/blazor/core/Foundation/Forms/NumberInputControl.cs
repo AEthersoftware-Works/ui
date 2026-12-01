@@ -109,17 +109,7 @@ public sealed class NumberInputControl
 
     private double Clamp(double value)
     {
-        if (State.Min is double min && value < min)
-        {
-            value = min;
-        }
-
-        if (State.Max is double max && value > max)
-        {
-            value = max;
-        }
-
-        return value;
+        return UiSdk.Core.Foundation.Number.NumberRange.Clamp(value, State.Min ?? value, State.Max ?? value);
     }
 }
 

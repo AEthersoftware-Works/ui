@@ -26,16 +26,11 @@
             return Task.CompletedTask;
         }
 
-        var step = eventArgs.Key switch
-        {
-            "ArrowRight" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Horizontal => 1,
-            "ArrowLeft" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Horizontal => -1,
-            "ArrowDown" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Vertical => 1,
-            "ArrowUp" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Vertical => -1,
-            "Home" => int.MinValue,
-            "End" => int.MaxValue,
-            _ => 0,
-        };
+        var step = UiSdk.Core.Foundation.Focus.RovingFocus.Step(
+            eventArgs.Key,
+            Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Horizontal,
+            rightToLeft: false
+        );
         if (step == 0)
         {
             return Task.CompletedTask;

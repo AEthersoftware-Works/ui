@@ -75,7 +75,7 @@
         {
             _open = false;
         }
-        else if (eventArgs.Key == "Enter" && _open && Matches.FirstOrDefault() is string item)
+        else if (UiSdk.Core.Foundation.Shortcuts.Shortcut.IsSubmit(eventArgs.Key, eventArgs.ShiftKey) && _open && Matches.FirstOrDefault() is string item)
         {
             return Choose(item);
         }

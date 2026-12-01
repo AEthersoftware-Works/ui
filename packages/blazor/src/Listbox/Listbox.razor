@@ -76,13 +76,10 @@
 
     private void KeyDown(KeyboardEventArgs eventArgs)
     {
-        if (eventArgs.Key is "ArrowDown")
+        var step = UiSdk.Core.Foundation.Focus.RovingFocus.Step(eventArgs.Key, horizontal: false, rightToLeft: false);
+        if (step != 0)
         {
-            _control.Move(1);
-        }
-        else if (eventArgs.Key is "ArrowUp")
-        {
-            _control.Move(-1);
+            _control.Move(step == int.MinValue ? -_control.Order.Count : step == int.MaxValue ? _control.Order.Count : step);
         }
     }
 

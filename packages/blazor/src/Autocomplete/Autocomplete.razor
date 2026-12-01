@@ -96,7 +96,7 @@
         {
             _highlighted = Matches[(index - 1 + Matches.Count) % Matches.Count];
         }
-        else if (eventArgs.Key == "Enter" && _highlighted is not null)
+        else if (UiSdk.Core.Foundation.Shortcuts.Shortcut.IsSubmit(eventArgs.Key, eventArgs.ShiftKey) && _highlighted is not null)
         {
             return Choose(_highlighted);
         }
