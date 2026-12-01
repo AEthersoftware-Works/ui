@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <RootNamespace>UiSdk.Blazor</RootNamespace>
+    <AssemblyName>UiSdk.Blazor</AssemblyName>
+    <Description>Blazor adapter for UiSdk behaviors. Server and WebAssembly.</Description>
+    <PackageId>UiSdk.Blazor</PackageId>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\core\UiSdk.Core.csproj" />
+  </ItemGroup>
+</Project>

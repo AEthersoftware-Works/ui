@@ -1,0 +1,25 @@
+@namespace UiSdk.Blazor
+<div data-disabled="@(Disabled ? "" : null)" data-invalid="@(Invalid == true ? "" : null)" @attributes="AdditionalAttributes">
+    <CascadingValue Value="Context" IsFixed="false">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    [Parameter]
+    public string? Name { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool? Invalid { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private FieldContext Context => new() { Name = Name, Disabled = Disabled, Invalid = Invalid };
+}

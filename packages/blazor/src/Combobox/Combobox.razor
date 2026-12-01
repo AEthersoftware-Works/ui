@@ -1,0 +1,83 @@
+@namespace UiSdk.Blazor
+<div @attributes="AdditionalAttributes">
+    <input
+        role="combobox"
+        aria-expanded="@Aria.Flag(_open)"
+        aria-autocomplete="list"
+        value="@_query"
+        @oninput="Type"
+        @onkeydown="KeyDown" />
+    @if (_open)
+    {
+        <div role="listbox">
+            @foreach (var item in Matches)
+            {
+                var current = item;
+                <button type="button" role="option" aria-selected="@Aria.Flag(IsSelected(current))" @onclick="() => Choose(current)">@current</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _open;
+    private string _query = "";
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Values { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<string>> ValuesChanged { get; set; }
+
+    [Parameter]
+    public bool Multiple { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Items { get; set; } = [];
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IReadOnlyList<string> Matches =>
+        Items.Where(item => item.Contains(_query, StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    private bool IsSelected(string item) => Multiple ? Values.Contains(item) : Value == item;
+
+    private void Type(ChangeEventArgs eventArgs)
+    {
+        _query = eventArgs.Value as string ?? "";
+        _open = true;
+    }
+
+    private Task Choose(string item)
+    {
+        if (Multiple)
+        {
+            var next = Values.Contains(item)
+                ? Values.Where(value => value != item).ToArray()
+                : Values.Append(item).ToArray();
+            _query = "";
+            return ValuesChanged.InvokeAsync(next);
+        }
+
+        _open = false;
+        _query = item;
+        return ValueChanged.InvokeAsync(item);
+    }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        if (eventArgs.Key == "Escape")
+        {
+            _open = false;
+        }
+
+        return InvokeAsync(StateHasChanged);
+    }
+}

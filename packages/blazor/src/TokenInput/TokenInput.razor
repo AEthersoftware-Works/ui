@@ -1,0 +1,48 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Forms
+<div @attributes="AdditionalAttributes">
+    @foreach (var token in _control.Tokens)
+    {
+        <span>
+            @token
+            <button type="button" @onclick="() => Remove(token)">Remove</button>
+        </span>
+    }
+    <input value="@_draft" @oninput="OnDraft" @onkeydown="KeyDown" />
+</div>
+
+@code {
+    private readonly TokenInputControl _control = new();
+    private string _draft = "";
+
+    [Parameter]
+    public IReadOnlyList<string> Value { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<string>> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet() => _control.Set(Value);
+
+    private void OnDraft(ChangeEventArgs eventArgs) => _draft = eventArgs.Value as string ?? "";
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        if (eventArgs.Key is not ("Enter" or ","))
+        {
+            return Task.CompletedTask;
+        }
+
+        _control.Add(_draft);
+        _draft = "";
+        return ValueChanged.InvokeAsync(_control.Tokens.ToArray());
+    }
+
+    private Task Remove(string token)
+    {
+        _control.Remove(token);
+        return ValueChanged.InvokeAsync(_control.Tokens.ToArray());
+    }
+}

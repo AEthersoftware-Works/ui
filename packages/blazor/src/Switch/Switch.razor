@@ -1,0 +1,23 @@
+@namespace UiSdk.Blazor
+@inherits SwitchView
+<button
+    @ref="Root"
+    type="button"
+    role="switch"
+    aria-checked="@AriaChecked"
+    aria-readonly="@(Snapshot.ReadOnly ? "true" : null)"
+    aria-required="@(Snapshot.Required ? "true" : null)"
+    aria-disabled="@(Snapshot.Disabled ? "true" : null)"
+    disabled="@Disabled"
+    tabindex="@(Snapshot.Disabled ? null : 0)"
+    data-checked="@(Snapshot.Checked ? "" : null)"
+    data-disabled="@(Snapshot.Disabled ? "" : null)"
+    data-readonly="@(Snapshot.ReadOnly ? "" : null)"
+    data-required="@(Snapshot.Required ? "" : null)"
+    @onclick="Press"
+    @onclick:preventDefault
+    @attributes="AdditionalAttributes">
+    <CascadingValue Value="Snapshot" IsFixed="false">
+        @ChildContent
+    </CascadingValue>
+</button>

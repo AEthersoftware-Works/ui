@@ -1,0 +1,15 @@
+@namespace UiSdk.Blazor
+<button type="button" aria-expanded="@Aria.Flag(Owner?.Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes">@ChildContent</button>
+
+@code {
+    [CascadingParameter]
+    public Drawer? Owner { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task Toggle() => Owner?.Toggle() ?? Task.CompletedTask;
+}

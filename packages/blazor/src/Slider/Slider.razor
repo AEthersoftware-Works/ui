@@ -1,0 +1,113 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation
+@using UiSdk.Core.Foundation.Selection
+<div
+    role="slider"
+    tabindex="@(Disabled ? -1 : 0)"
+    aria-valuemin="@Min"
+    aria-valuemax="@Max"
+    aria-valuenow="@_control.GetValue()"
+    aria-disabled="@(Disabled ? "true" : null)"
+    data-disabled="@(Disabled ? "" : null)"
+    @onkeydown="KeyDown"
+    @attributes="AdditionalAttributes">
+    <div data-slot="indicator" style="width:@_control.Percent%"></div>
+    <div data-slot="thumb" style="inset-inline-start:@_control.Percent%"></div>
+</div>
+
+@code {
+    private readonly SliderControl _control = new();
+    private bool _supplied;
+
+    [Parameter]
+    public double Value { get; set; }
+
+    [Parameter]
+    public EventCallback<double> ValueChanged { get; set; }
+
+    [Parameter]
+    public double? DefaultValue { get; set; }
+
+    [Parameter]
+    public double Min { get; set; }
+
+    [Parameter]
+    public double Max { get; set; } = 100;
+
+    [Parameter]
+    public double Step { get; set; } = 1;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    [Parameter]
+    public EventCallback<ChangeDetails<SliderValueChangeReason>> OnValueChange { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (parameters.TryGetValue<double>(nameof(Value), out var value))
+        {
+            _supplied = true;
+            Value = value;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet()
+    {
+        _control.Configure(
+            _supplied || ValueChanged.HasDelegate,
+            Value,
+            DefaultValue,
+            Min,
+            Max,
+            Step,
+            Disabled,
+            ReadOnly,
+            (value, details) =>
+            {
+                _ = OnValueChange.InvokeAsync(details);
+                if (!details.IsCanceled && ValueChanged.HasDelegate)
+                {
+                    _ = ValueChanged.InvokeAsync(value);
+                }
+            }
+        );
+    }
+
+    private void KeyDown(KeyboardEventArgs eventArgs)
+    {
+        var direction = eventArgs.Key switch
+        {
+            "ArrowRight" or "ArrowUp" => 1,
+            "ArrowLeft" or "ArrowDown" => -1,
+            "Home" => int.MinValue,
+            "End" => int.MaxValue,
+            _ => 0,
+        };
+        if (direction == 0)
+        {
+            return;
+        }
+
+        if (direction == int.MinValue)
+        {
+            _control.SetValue(Min, new SliderChangeOptions { Reason = SliderValueChangeReason.Keyboard });
+        }
+        else if (direction == int.MaxValue)
+        {
+            _control.SetValue(Max, new SliderChangeOptions { Reason = SliderValueChangeReason.Keyboard });
+        }
+        else
+        {
+            _control.StepBy(direction);
+        }
+    }
+}

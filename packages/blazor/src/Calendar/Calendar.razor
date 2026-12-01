@@ -1,0 +1,110 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Date
+<div @attributes="AdditionalAttributes">
+    <div>
+        <button type="button" @onclick="() => Shift(-1)">Previous</button>
+        <span>@_control.State.Month.ToString("MMMM yyyy")</span>
+        <button type="button" @onclick="() => Shift(1)">Next</button>
+    </div>
+    <div role="grid">
+        @foreach (var day in _control.Days())
+        {
+            var date = day;
+            <button
+                type="button"
+                role="gridcell"
+                aria-selected="@Aria.Flag(_control.IsSelected(date))"
+                aria-disabled="@_control.IsUnavailable(date)"
+                disabled="@(_control.IsUnavailable(date) || Disabled)"
+                data-outside="@(date.Month != _control.State.Month.Month ? "" : null)"
+                @onclick="() => Pick(date)">
+                @date.Day
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly CalendarControl _control = new();
+    private bool _supplied;
+
+    [Parameter]
+    public IReadOnlyList<DateOnly> Value { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<DateOnly>> ValueChanged { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<DateOnly> DefaultValue { get; set; } = [];
+
+    [Parameter]
+    public CalendarMode Mode { get; set; }
+
+    [Parameter]
+    public DateOnly? Month { get; set; }
+
+    [Parameter]
+    public DateOnly? Min { get; set; }
+
+    [Parameter]
+    public DateOnly? Max { get; set; }
+
+    [Parameter]
+    public bool Deselectable { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (parameters.TryGetValue<IReadOnlyList<DateOnly>>(nameof(Value), out var value))
+        {
+            _supplied = true;
+            Value = value;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet() =>
+        _control.Configure(
+            _supplied || ValueChanged.HasDelegate,
+            Value,
+            DefaultValue,
+            Mode,
+            Month,
+            Min,
+            Max,
+            Deselectable,
+            Disabled,
+            ReadOnly
+        );
+
+    private Task Pick(DateOnly date)
+    {
+        var next = _control.NextValue(date);
+        if (next is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (ValueChanged.HasDelegate)
+        {
+            return ValueChanged.InvokeAsync(next);
+        }
+
+        _control.Press(date);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private void Shift(int delta)
+    {
+        _control.ShiftMonth(delta);
+    }
+}

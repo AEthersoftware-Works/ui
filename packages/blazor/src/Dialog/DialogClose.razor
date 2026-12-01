@@ -1,0 +1,15 @@
+@namespace UiSdk.Blazor
+<button type="button" @onclick="Close" @attributes="AdditionalAttributes">@ChildContent</button>
+
+@code {
+    [CascadingParameter]
+    public Dialog? Owner { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task Close() => Owner?.Close() ?? Task.CompletedTask;
+}

@@ -1,0 +1,62 @@
+@namespace UiSdk.Blazor
+<nav aria-label="@Label" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
+</nav>
+
+@code {
+    private string? _open;
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool OpenOnHover { get; set; } = true;
+
+    [Parameter]
+    public bool CloseOnSelect { get; set; } = true;
+
+    [Parameter]
+    public string Label { get; set; } = "Navigation";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public Task Refresh() => InvokeAsync(StateHasChanged);
+
+    internal bool IsOpen(string value) => (ValueChanged.HasDelegate ? Value : _open) == value;
+
+    internal bool HoverOpens => OpenOnHover;
+
+    internal Task Open(string value)
+    {
+        if (ValueChanged.HasDelegate)
+        {
+            return ValueChanged.InvokeAsync(value);
+        }
+
+        _open = value;
+        return Refresh();
+    }
+
+    internal Task Close()
+    {
+        if (!CloseOnSelect && ValueChanged.HasDelegate)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (ValueChanged.HasDelegate)
+        {
+            return ValueChanged.InvokeAsync(null);
+        }
+
+        _open = null;
+        return Refresh();
+    }
+}

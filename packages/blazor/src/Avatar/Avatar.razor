@@ -1,0 +1,33 @@
+@namespace UiSdk.Blazor
+<span data-status="@_status" @attributes="AdditionalAttributes">
+    @if (_status != "error")
+    {
+        <img src="@Src" alt="@Alt" @onload="Loaded" @onerror="Failed" />
+    }
+    @if (_status == "error")
+    {
+        @Fallback
+    }
+</span>
+
+@code {
+    private string _status = "idle";
+
+    [Parameter]
+    public string? Src { get; set; }
+
+    [Parameter]
+    public string Alt { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? Fallback { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet() => _status = string.IsNullOrEmpty(Src) ? "error" : "loading";
+
+    private void Loaded() => _status = "loaded";
+
+    private void Failed() => _status = "error";
+}

@@ -1,0 +1,25 @@
+@namespace UiSdk.Blazor
+@if (Visible)
+{
+    <button type="button" @onclick="OnSelect" @attributes="AdditionalAttributes">@ChildContent</button>
+}
+
+@code {
+    [CascadingParameter(Name = "CommandQuery")]
+    public string? Query { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public EventCallback OnSelect { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool Visible =>
+        string.IsNullOrWhiteSpace(Query) || Value.Contains(Query, StringComparison.OrdinalIgnoreCase);
+}

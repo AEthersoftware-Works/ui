@@ -1,0 +1,19 @@
+@namespace UiSdk.Blazor
+@inherits PopupView
+<span @onmouseenter="Show" @onmouseleave="Hide" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
+</span>
+
+@code {
+    private Task Show()
+    {
+        Control.Open();
+        return Refresh();
+    }
+
+    private Task Hide()
+    {
+        Control.Close();
+        return Refresh();
+    }
+}

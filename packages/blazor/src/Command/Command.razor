@@ -1,0 +1,27 @@
+@namespace UiSdk.Blazor
+<div @attributes="AdditionalAttributes">
+    <input aria-label="@Label" value="@Query" @oninput="OnQuery" />
+    <CascadingValue Value="Query" Name="CommandQuery" IsFixed="false">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    [Parameter]
+    public string Query { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> QueryChanged { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "Search commands";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task OnQuery(ChangeEventArgs eventArgs) =>
+        QueryChanged.InvokeAsync(eventArgs.Value as string ?? "");
+}

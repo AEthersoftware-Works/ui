@@ -1,0 +1,33 @@
+@namespace UiSdk.Blazor
+<div role="none">
+    <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="@Aria.Flag(Open)" disabled="@Owner?.Disabled" @onclick="Toggle">
+        @Label
+    </button>
+    @if (Open)
+    {
+        <div role="menu" @attributes="AdditionalAttributes">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [CascadingParameter]
+    public Menubar? Owner { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool Open => Owner?.IsOpen(Value) == true;
+
+    protected override void OnParametersSet() => Owner?.Register(Value);
+
+    private Task Toggle() => Owner?.Toggle(Value) ?? Task.CompletedTask;
+}

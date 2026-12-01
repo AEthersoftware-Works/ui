@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "UiSdk.Playground": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5179",
+      "launchBrowser": false
+    }
+  }
+}

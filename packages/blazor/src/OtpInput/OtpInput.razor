@@ -1,0 +1,42 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Forms
+<div @attributes="AdditionalAttributes">
+    @for (var index = 0; index < _control.Length; index++)
+    {
+        var slot = index;
+        <input
+            inputmode="numeric"
+            maxlength="1"
+            value="@_control.At(slot)"
+            disabled="@Disabled"
+            @oninput="eventArgs => Type(slot, eventArgs)" />
+    }
+</div>
+
+@code {
+    private readonly OtpControl _control = new();
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public int Length { get; set; } = 6;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet() => _control.Configure(Value, Length);
+
+    private Task Type(int index, ChangeEventArgs eventArgs)
+    {
+        var text = eventArgs.Value as string;
+        var character = string.IsNullOrEmpty(text) ? (char?)null : text[0];
+        return ValueChanged.InvokeAsync(_control.SetAt(index, character));
+    }
+}

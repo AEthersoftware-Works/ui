@@ -1,0 +1,37 @@
+@namespace UiSdk.Blazor
+@inherits CheckboxView
+<button
+    @ref="Root"
+    type="button"
+    role="checkbox"
+    aria-checked="@AriaChecked"
+    aria-readonly="@(Snapshot.ReadOnly ? "true" : null)"
+    aria-required="@(Snapshot.Required ? "true" : null)"
+    aria-disabled="@(Snapshot.Disabled ? "true" : null)"
+    disabled="@Disabled"
+    tabindex="@(Snapshot.Disabled ? null : 0)"
+    data-checked="@(Snapshot.Checked ? "" : null)"
+    data-indeterminate="@(Snapshot.Indeterminate ? "" : null)"
+    data-disabled="@(Snapshot.Disabled ? "" : null)"
+    data-readonly="@(Snapshot.ReadOnly ? "" : null)"
+    data-required="@(Snapshot.Required ? "" : null)"
+    @onclick="Press"
+    @onclick:preventDefault
+    @attributes="AdditionalAttributes">
+    <CascadingValue Value="Snapshot" IsFixed="false">
+        @ChildContent
+    </CascadingValue>
+</button>
+@if (Name is not null)
+{
+    <input
+        type="checkbox"
+        name="@Name"
+        value="@Value"
+        checked="@Snapshot.Checked"
+        required="@Required"
+        disabled="@Disabled"
+        aria-hidden="true"
+        tabindex="-1"
+        style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none" />
+}

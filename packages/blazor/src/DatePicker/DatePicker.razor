@@ -1,0 +1,35 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Date
+<div @attributes="AdditionalAttributes">
+    <button type="button" aria-expanded="@Aria.Flag(_open)" @onclick="() => _open = !_open">@(Value ?? Placeholder)</button>
+    @if (_open)
+    {
+        <Calendar Value="@(Parsed)" ValueChanged="Pick" />
+    }
+</div>
+
+@code {
+    private bool _open;
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Pick a date";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IReadOnlyList<DateOnly> Parsed =>
+        DateOnly.TryParse(Value, out var date) ? [date] : [];
+
+    private Task Pick(IReadOnlyList<DateOnly> value)
+    {
+        _open = false;
+        var next = value.Count == 0 ? null : value[0].ToString("yyyy-MM-dd");
+        return ValueChanged.InvokeAsync(next);
+    }
+}

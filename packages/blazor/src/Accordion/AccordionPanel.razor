@@ -1,0 +1,21 @@
+@namespace UiSdk.Blazor
+@if (Item is not null && (Item.IsOpen || KeepMounted))
+{
+    <div role="region" hidden="@(!Item.IsOpen)" data-open="@(Item.IsOpen ? "" : null)" @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    public AccordionItem? Item { get; set; }
+
+    [Parameter]
+    public bool KeepMounted { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

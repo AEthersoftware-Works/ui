@@ -1,0 +1,30 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Gauge
+<div
+    role="meter"
+    aria-valuemin="@Min"
+    aria-valuemax="@Max"
+    aria-valuenow="@Value"
+    @attributes="AdditionalAttributes">
+    <div data-slot="indicator" style="width:@Percent%"></div>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public double Value { get; set; }
+
+    [Parameter]
+    public double Min { get; set; }
+
+    [Parameter]
+    public double Max { get; set; } = 100;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private double Percent => GaugeMath.Percent(Value, Min, Max);
+}

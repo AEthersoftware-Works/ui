@@ -1,0 +1,67 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Date
+<div role="group" aria-label="@Label" @attributes="AdditionalAttributes">
+    <input aria-label="Year" inputmode="numeric" value="@_control.Year" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(0, eventArgs)" @onkeydown="eventArgs => Key(0, eventArgs)" />
+    <input aria-label="Month" inputmode="numeric" value="@_control.Month" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(1, eventArgs)" @onkeydown="eventArgs => Key(1, eventArgs)" />
+    <input aria-label="Day" inputmode="numeric" value="@_control.Day" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(2, eventArgs)" @onkeydown="eventArgs => Key(2, eventArgs)" />
+</div>
+
+@code {
+    private readonly DateInputControl _control = new();
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "Date";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet() => _control.Configure(Value);
+
+    private Task Type(int segment, ChangeEventArgs eventArgs)
+    {
+        if (ReadOnly || Disabled)
+        {
+            return Task.CompletedTask;
+        }
+
+        _control.Type(segment, eventArgs.Value as string ?? "");
+        return Publish();
+    }
+
+    private Task Key(int segment, KeyboardEventArgs eventArgs)
+    {
+        if (ReadOnly || Disabled)
+        {
+            return Task.CompletedTask;
+        }
+
+        var delta = eventArgs.Key switch
+        {
+            "ArrowUp" => 1,
+            "ArrowDown" => -1,
+            _ => 0,
+        };
+        if (delta == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        _control.Step(segment, delta);
+        return Publish();
+    }
+
+    private Task Publish() =>
+        ValueChanged.HasDelegate ? ValueChanged.InvokeAsync(_control.Value) : InvokeAsync(StateHasChanged);
+}

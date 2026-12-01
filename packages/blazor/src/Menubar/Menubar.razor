@@ -1,0 +1,90 @@
+@namespace UiSdk.Blazor
+<div role="menubar" aria-orientation="@Orientation" @onkeydown="KeyDown" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
+</div>
+
+@code {
+    private readonly List<string> _order = [];
+    private string? _open;
+
+    [Parameter]
+    public string Orientation { get; set; } = "horizontal";
+
+    [Parameter]
+    public bool Loop { get; set; } = true;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public Task Refresh() => InvokeAsync(StateHasChanged);
+
+    internal bool IsOpen(string value) => _open == value;
+
+    internal void Register(string value)
+    {
+        if (!_order.Contains(value))
+        {
+            _order.Add(value);
+        }
+    }
+
+    internal Task Toggle(string value)
+    {
+        if (Disabled)
+        {
+            return Task.CompletedTask;
+        }
+
+        _open = _open == value ? null : value;
+        return Refresh();
+    }
+
+    internal Task Close()
+    {
+        _open = null;
+        return Refresh();
+    }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        var horizontal = Orientation != "vertical";
+        var step = eventArgs.Key switch
+        {
+            "ArrowRight" when horizontal => 1,
+            "ArrowLeft" when horizontal => -1,
+            "ArrowDown" when !horizontal => 1,
+            "ArrowUp" when !horizontal => -1,
+            "Escape" => 0,
+            _ => int.MinValue,
+        };
+        if (eventArgs.Key == "Escape")
+        {
+            return Close();
+        }
+
+        if (step == int.MinValue || _order.Count == 0 || _open is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var index = _order.IndexOf(_open);
+        var next = index + step;
+        if (Loop)
+        {
+            next = (next + _order.Count) % _order.Count;
+        }
+        else
+        {
+            next = Math.Clamp(next, 0, _order.Count - 1);
+        }
+
+        _open = _order[next];
+        return Refresh();
+    }
+}

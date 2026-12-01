@@ -1,0 +1,33 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Gauge
+<div
+    role="progressbar"
+    aria-valuemin="@Min"
+    aria-valuemax="@Max"
+    aria-valuenow="@Value"
+    data-status="@Status.ToString().ToLowerInvariant()"
+    @attributes="AdditionalAttributes">
+    <div data-slot="indicator" style="width:@(Percent ?? 0)%"></div>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public double? Value { get; set; }
+
+    [Parameter]
+    public double Min { get; set; }
+
+    [Parameter]
+    public double Max { get; set; } = 100;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private double? Percent => Value is null ? null : GaugeMath.Percent(Value.Value, Min, Max);
+
+    private ProgressStatus Status => GaugeMath.Status(Value, Min, Max);
+}

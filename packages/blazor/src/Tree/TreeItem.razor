@@ -1,0 +1,48 @@
+@namespace UiSdk.Blazor
+<div role="treeitem" aria-expanded="@(HasChildren ? Aria.Flag(Expanded) : null)" aria-selected="@Aria.Flag(Selected)" @attributes="AdditionalAttributes">
+    <button type="button" @onclick="Choose">@ChildContent</button>
+    @if (HasChildren)
+    {
+        <button type="button" @onclick="Expand">@(Expanded ? "Collapse" : "Expand")</button>
+        @if (Expanded)
+        {
+            <div role="group">@Items</div>
+        }
+    }
+</div>
+
+@code {
+    [CascadingParameter]
+    public Tree? Owner { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public bool HasChildren { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? Items { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool Expanded => Owner?.Control.IsExpanded(Value) == true;
+
+    private bool Selected => Owner?.Control.IsSelected(Value) == true;
+
+    private Task Choose()
+    {
+        Owner?.Control.Select(Value);
+        return Owner?.Refresh() ?? Task.CompletedTask;
+    }
+
+    private Task Expand()
+    {
+        Owner?.Control.ToggleExpanded(Value);
+        return Owner?.Refresh() ?? Task.CompletedTask;
+    }
+}

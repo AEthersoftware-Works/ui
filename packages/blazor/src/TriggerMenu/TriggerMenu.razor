@@ -1,0 +1,80 @@
+@namespace UiSdk.Blazor
+<div @attributes="AdditionalAttributes">
+    <textarea value="@Value" @oninput="Type" @onkeydown="KeyDown"></textarea>
+    @if (_open)
+    {
+        <div role="menu">
+            @foreach (var item in Matches)
+            {
+                var current = item;
+                <button type="button" role="menuitem" @onclick="() => Choose(current)">@current</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _open;
+    private string _query = "";
+
+    [Parameter]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Trigger { get; set; } = "/";
+
+    [Parameter]
+    public IReadOnlyList<string> Items { get; set; } = [];
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IReadOnlyList<string> Matches =>
+        Items.Where(item => item.Contains(_query, StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    private Task Type(ChangeEventArgs eventArgs)
+    {
+        var next = eventArgs.Value as string ?? "";
+        ReadTrigger(next);
+        return ValueChanged.InvokeAsync(next);
+    }
+
+    private void ReadTrigger(string text)
+    {
+        var index = text.LastIndexOf(Trigger, StringComparison.Ordinal);
+        if (index < 0 || (index > 0 && !char.IsWhiteSpace(text[index - 1])))
+        {
+            _open = false;
+            _query = "";
+            return;
+        }
+
+        _query = text[(index + Trigger.Length)..];
+        _open = !_query.Contains(' ');
+    }
+
+    private Task Choose(string item)
+    {
+        var index = Value.LastIndexOf(Trigger, StringComparison.Ordinal);
+        var next = index < 0 ? Value + item : Value[..index] + item + " ";
+        _open = false;
+        return ValueChanged.InvokeAsync(next);
+    }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        if (eventArgs.Key == "Escape")
+        {
+            _open = false;
+        }
+        else if (eventArgs.Key == "Enter" && _open && Matches.FirstOrDefault() is string item)
+        {
+            return Choose(item);
+        }
+
+        return InvokeAsync(StateHasChanged);
+    }
+}

@@ -1,0 +1,19 @@
+@namespace UiSdk.Blazor
+@if (Owner?.Control.IsOpen() == true)
+{
+    <div role="dialog" @onkeydown="KeyDown" @attributes="AdditionalAttributes">@ChildContent</div>
+}
+
+@code {
+    [CascadingParameter]
+    public Popover? Owner { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs) =>
+        eventArgs.Key == "Escape" && Owner is not null ? Owner.Close() : Task.CompletedTask;
+}

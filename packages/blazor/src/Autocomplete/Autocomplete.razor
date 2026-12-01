@@ -1,0 +1,100 @@
+@namespace UiSdk.Blazor
+<div @attributes="AdditionalAttributes">
+    <input
+        role="combobox"
+        aria-expanded="@Aria.Flag(_open)"
+        aria-autocomplete="list"
+        value="@Value"
+        @oninput="Type"
+        @onfocus="Focus"
+        @onkeydown="KeyDown" />
+    @if (_open && Matches.Count > 0)
+    {
+        <div role="listbox">
+            @foreach (var item in Matches)
+            {
+                var current = item;
+                <button type="button" role="option" aria-selected="@Aria.Flag(current == _highlighted)" @onclick="() => Choose(current)">@current</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _open;
+    private string? _highlighted;
+
+    [Parameter]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> Items { get; set; } = [];
+
+    [Parameter]
+    public bool OpenOnFocus { get; set; }
+
+    [Parameter]
+    public bool AutoHighlight { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IReadOnlyList<string> Matches =>
+        Items.Where(item => item.Contains(Value, StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    private Task Type(ChangeEventArgs eventArgs)
+    {
+        var next = eventArgs.Value as string ?? "";
+        _open = next.Length > 0 || OpenOnFocus;
+        _highlighted = AutoHighlight ? Matches.FirstOrDefault() : null;
+        return ValueChanged.InvokeAsync(next);
+    }
+
+    private void Focus()
+    {
+        if (OpenOnFocus)
+        {
+            _open = true;
+        }
+    }
+
+    private Task Choose(string item)
+    {
+        _open = false;
+        _highlighted = item;
+        return ValueChanged.InvokeAsync(item);
+    }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        if (eventArgs.Key == "Escape")
+        {
+            _open = false;
+            return InvokeAsync(StateHasChanged);
+        }
+
+        if (!_open || Matches.Count == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        var index = Math.Max(0, Matches.ToList().IndexOf(_highlighted ?? ""));
+        if (eventArgs.Key == "ArrowDown")
+        {
+            _highlighted = Matches[(index + 1) % Matches.Count];
+        }
+        else if (eventArgs.Key == "ArrowUp")
+        {
+            _highlighted = Matches[(index - 1 + Matches.Count) % Matches.Count];
+        }
+        else if (eventArgs.Key == "Enter" && _highlighted is not null)
+        {
+            return Choose(_highlighted);
+        }
+
+        return InvokeAsync(StateHasChanged);
+    }
+}

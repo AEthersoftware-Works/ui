@@ -1,0 +1,38 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Toast
+<div role="region" aria-label="Notifications" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
+    @foreach (var item in Store.Items)
+    {
+        <div role="status">
+            <strong>@item.Title</strong>
+            @if (item.Description is not null)
+            {
+                <p>@item.Description</p>
+            }
+            <button type="button" @onclick="() => Dismiss(item.Id)">Close</button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public ToastStore Store { get; set; } = new();
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public void Notify(string title, string? description = null)
+    {
+        Store.Add(title, description);
+        StateHasChanged();
+    }
+
+    private void Dismiss(string id)
+    {
+        Store.Dismiss(id);
+    }
+}

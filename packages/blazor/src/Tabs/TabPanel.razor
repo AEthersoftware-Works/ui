@@ -1,0 +1,38 @@
+@namespace UiSdk.Blazor
+@if (Selected || KeepMounted)
+{
+    <div
+        role="tabpanel"
+        id="@Tab?.PanelId"
+        aria-labelledby="@Tab?.Id"
+        hidden="@(!Selected)"
+        tabindex="0"
+        data-selected="@(Selected ? "" : null)"
+        @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    public TabsView? Owner { get; set; }
+
+    [CascadingParameter]
+    public Tab? Tab { get; set; }
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public bool KeepMounted { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? Key => Value ?? Tab?.Value;
+
+    private bool Selected => Key is not null && Owner?.Control.IsSelected(Key) == true;
+}

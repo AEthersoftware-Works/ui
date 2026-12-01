@@ -1,0 +1,52 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Selection
+<div role="grid" aria-label="@Label" @attributes="AdditionalAttributes">
+    @foreach (var span in WaterfallControl.Visible(Items, _control.IsExpanded))
+    {
+        var current = span;
+        var (start, end) = Range;
+        var width = (current.Duration / (end - start)) * 100;
+        var offset = ((current.Start - start) / (end - start)) * 100;
+        <div role="row" aria-selected="@Aria.Flag(_control.Selected == current.Value)">
+            <button type="button" @onclick="() => Select(current.Value)">@(current.Label ?? current.Value)</button>
+            @if (current.Children.Count > 0)
+            {
+                <button type="button" @onclick="() => Expand(current.Value)">@(_control.IsExpanded(current.Value) ? "Collapse" : "Expand")</button>
+            }
+            <div data-slot="bar" style="margin-inline-start:@offset%;width:@width%"></div>
+        </div>
+    }
+</div>
+
+@code {
+    private readonly WaterfallControl _control = new();
+
+    [Parameter]
+    public IReadOnlyList<WaterfallSpan> Items { get; set; } = [];
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "Waterfall";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private (double Start, double End) Range => WaterfallControl.Range(Items);
+
+    private Task Select(string value)
+    {
+        _control.Select(value);
+        return ValueChanged.HasDelegate ? ValueChanged.InvokeAsync(value) : InvokeAsync(StateHasChanged);
+    }
+
+    private Task Expand(string value)
+    {
+        _control.ToggleExpanded(value);
+        return InvokeAsync(StateHasChanged);
+    }
+}

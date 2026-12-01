@@ -1,0 +1,80 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation
+@using UiSdk.Core.Foundation.Selection
+<nav aria-label="@Label" @attributes="AdditionalAttributes">
+    <button type="button" disabled="@(_control.GetPage() <= 1)" @onclick="() => Go(_control.GetPage() - 1)">Previous</button>
+    @foreach (var page in _control.Pages(Siblings, Boundaries))
+    {
+        if (page is null)
+        {
+            <span aria-hidden="true">…</span>
+        }
+        else
+        {
+            var current = page.Value;
+            <button type="button" aria-current="@(current == _control.GetPage() ? "page" : null)" @onclick="() => Go(current)">@current</button>
+        }
+    }
+    <button type="button" disabled="@(_control.GetPage() >= _control.State.PageCount)" @onclick="() => Go(_control.GetPage() + 1)">Next</button>
+</nav>
+
+@code {
+    private readonly PaginationControl _control = new();
+    private bool _supplied;
+
+    [Parameter]
+    public int Page { get; set; } = 1;
+
+    [Parameter]
+    public EventCallback<int> PageChanged { get; set; }
+
+    [Parameter]
+    public int DefaultPage { get; set; } = 1;
+
+    [Parameter]
+    public int PageCount { get; set; } = 1;
+
+    [Parameter]
+    public int Siblings { get; set; } = 1;
+
+    [Parameter]
+    public int Boundaries { get; set; } = 1;
+
+    [Parameter]
+    public string Label { get; set; } = "Pagination";
+
+    [Parameter]
+    public EventCallback<ChangeDetails<PaginationPageChangeReason>> OnPageChange { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (parameters.TryGetValue<int>(nameof(Page), out var page))
+        {
+            _supplied = true;
+            Page = page;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet() =>
+        _control.Configure(
+            _supplied || PageChanged.HasDelegate,
+            Page,
+            DefaultPage,
+            PageCount,
+            (page, details) =>
+            {
+                _ = OnPageChange.InvokeAsync(details);
+                if (!details.IsCanceled && PageChanged.HasDelegate)
+                {
+                    _ = PageChanged.InvokeAsync(page);
+                }
+            }
+        );
+
+    private void Go(int page) => _control.SetPage(page, PaginationPageChangeReason.ItemPress);
+}

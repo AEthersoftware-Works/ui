@@ -1,0 +1,82 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation
+@using UiSdk.Core.Foundation.Selection
+@implements IDisposable
+<div role="listbox" aria-multiselectable="@Multiple" @onkeydown="KeyDown" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
+</div>
+
+@code {
+    private readonly ListboxControl _control = new();
+    private bool _supplied;
+
+    [Parameter]
+    public IReadOnlyList<string> Value { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<string>> ValueChanged { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<string> DefaultValue { get; set; } = [];
+
+    [Parameter]
+    public bool Multiple { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback<ChangeDetails<ListboxValueChangeReason>> OnValueChange { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    internal ListboxControl Control => _control;
+
+    public Task Refresh() => InvokeAsync(StateHasChanged);
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (parameters.TryGetValue<IReadOnlyList<string>>(nameof(Value), out var value))
+        {
+            _supplied = true;
+            Value = value;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet() =>
+        _control.Configure(
+            _supplied || ValueChanged.HasDelegate,
+            Value,
+            DefaultValue,
+            Multiple,
+            Disabled,
+            (value, details) =>
+            {
+                _ = OnValueChange.InvokeAsync(details);
+                if (!details.IsCanceled && ValueChanged.HasDelegate)
+                {
+                    _ = ValueChanged.InvokeAsync(value);
+                }
+            }
+        );
+
+    private void KeyDown(KeyboardEventArgs eventArgs)
+    {
+        if (eventArgs.Key is "ArrowDown")
+        {
+            _control.Move(1);
+        }
+        else if (eventArgs.Key is "ArrowUp")
+        {
+            _control.Move(-1);
+        }
+    }
+
+    public void Dispose() => GC.SuppressFinalize(this);
+}

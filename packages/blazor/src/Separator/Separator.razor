@@ -1,0 +1,23 @@
+@namespace UiSdk.Blazor
+<div
+    role="@(Decorative ? "none" : "separator")"
+    aria-orientation="@(Decorative ? null : Orientation == SeparatorOrientation.Vertical ? "vertical" : "horizontal")"
+    data-orientation="@Orientation.ToString().ToLowerInvariant()"
+    @attributes="AdditionalAttributes"></div>
+
+@code {
+    [Parameter]
+    public SeparatorOrientation Orientation { get; set; } = SeparatorOrientation.Horizontal;
+
+    [Parameter]
+    public bool Decorative { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public enum SeparatorOrientation
+    {
+        Horizontal,
+        Vertical,
+    }
+}

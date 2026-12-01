@@ -1,0 +1,57 @@
+@namespace UiSdk.Blazor
+<div
+    role="tablist"
+    aria-orientation="@(Owner?.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Vertical ? "vertical" : null)"
+    @onkeydown="KeyDown"
+    @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    [CascadingParameter]
+    public TabsView? Owner { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        if (Owner is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var step = eventArgs.Key switch
+        {
+            "ArrowRight" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Horizontal => 1,
+            "ArrowLeft" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Horizontal => -1,
+            "ArrowDown" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Vertical => 1,
+            "ArrowUp" when Owner.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Vertical => -1,
+            "Home" => int.MinValue,
+            "End" => int.MaxValue,
+            _ => 0,
+        };
+        if (step == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (step == int.MinValue)
+        {
+            Owner.Control.Move(-Owner.Control.Order.Count);
+        }
+        else if (step == int.MaxValue)
+        {
+            Owner.Control.Move(Owner.Control.Order.Count);
+        }
+        else
+        {
+            Owner.Control.Move(step);
+        }
+
+        return Owner.Refresh();
+    }
+}

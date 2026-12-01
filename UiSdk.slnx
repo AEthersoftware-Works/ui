@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="packages/blazor/core/UiSdk.Core.csproj" />
+  <Project Path="packages/blazor/src/UiSdk.Blazor.csproj" />
+  <Project Path="packages/blazor/test/UiSdk.Core.Tests.csproj" />
+  <Project Path="packages/blazor/test/UiSdk.Blazor.Tests/UiSdk.Blazor.Tests.csproj" />
+  <Project Path="packages/blazor/playground/UiSdk.Playground.csproj" />
+</Solution>

@@ -1,0 +1,30 @@
+@namespace UiSdk.Blazor
+@inherits PopupView
+<CascadingValue Value="this" IsFixed="false">
+    <button type="button" aria-haspopup="listbox" aria-expanded="@Aria.Flag(Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes">
+        @(Value ?? Placeholder)
+    </button>
+    @if (Control.IsOpen())
+    {
+        <Listbox Value="@(Value is null ? [] : new[] { Value })" ValueChanged="Pick">
+            @ChildContent
+        </Listbox>
+    }
+</CascadingValue>
+
+@code {
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Select";
+
+    private Task Pick(IReadOnlyList<string> value)
+    {
+        _ = ValueChanged.InvokeAsync(value.FirstOrDefault());
+        return Close();
+    }
+}

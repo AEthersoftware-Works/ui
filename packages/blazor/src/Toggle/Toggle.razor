@@ -1,0 +1,76 @@
+@namespace UiSdk.Blazor
+<button
+    type="button"
+    aria-pressed="@Aria.Flag(_pressed)"
+    disabled="@Disabled"
+    data-pressed="@(_pressed ? "" : null)"
+    @onclick="Press"
+    @attributes="AdditionalAttributes">
+    @ChildContent
+</button>
+
+@code {
+    [Parameter]
+    public bool Pressed { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> PressedChanged { get; set; }
+
+    [Parameter]
+    public bool DefaultPressed { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool _supplied;
+    private bool _started;
+    private bool _pressed;
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (parameters.TryGetValue<bool>(nameof(Pressed), out var pressed))
+        {
+            _supplied = true;
+            Pressed = pressed;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (_supplied || PressedChanged.HasDelegate)
+        {
+            _pressed = Pressed;
+        }
+        else if (!_started)
+        {
+            _pressed = DefaultPressed;
+        }
+
+        _started = true;
+    }
+
+    private Task Press()
+    {
+        if (Disabled)
+        {
+            return Task.CompletedTask;
+        }
+
+        var next = !_pressed;
+        if (PressedChanged.HasDelegate)
+        {
+            return PressedChanged.InvokeAsync(next);
+        }
+
+        _pressed = next;
+        return Task.CompletedTask;
+    }
+}

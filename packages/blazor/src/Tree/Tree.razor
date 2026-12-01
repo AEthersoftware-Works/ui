@@ -1,0 +1,19 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Selection
+<div role="tree" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
+</div>
+
+@code {
+    private readonly TreeControl _control = new();
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    internal TreeControl Control => _control;
+
+    public Task Refresh() => InvokeAsync(StateHasChanged);
+}

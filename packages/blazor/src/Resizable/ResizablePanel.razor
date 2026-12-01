@@ -1,0 +1,33 @@
+@namespace UiSdk.Blazor
+<div style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
+
+@code {
+    [CascadingParameter]
+    public Resizable? Owner { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private int _index = -1;
+
+    protected override void OnParametersSet()
+    {
+        if (_index < 0)
+        {
+            _index = Owner?.TakePanel() ?? 0;
+        }
+    }
+
+    private string Style
+    {
+        get
+        {
+            var size = Owner is null || _index < 0 || _index >= Owner.Sizes.Count ? 0 : Owner.Sizes[_index];
+            var axis = Owner?.Orientation == "vertical" ? "height" : "width";
+            return $"{axis}:{size}%";
+        }
+    }
+}

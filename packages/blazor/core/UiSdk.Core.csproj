@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>UiSdk.Core</RootNamespace>
+    <AssemblyName>UiSdk.Core</AssemblyName>
+    <Description>Behaviors for building interfaces: state, changes, and toggle controls. No UI framework.</Description>
+    <PackageId>UiSdk.Core</PackageId>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="UiSdk.Core.Tests" />
+    <InternalsVisibleTo Include="UiSdk.Blazor" />
+  </ItemGroup>
+</Project>

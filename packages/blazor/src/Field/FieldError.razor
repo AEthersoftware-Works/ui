@@ -1,0 +1,21 @@
+@namespace UiSdk.Blazor
+@if (Show)
+{
+    <div role="alert" @attributes="AdditionalAttributes">@ChildContent</div>
+}
+
+@code {
+    [CascadingParameter]
+    public FieldContext? Field { get; set; }
+
+    [Parameter]
+    public bool? Match { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool Show => Match ?? Field?.Invalid == true;
+}

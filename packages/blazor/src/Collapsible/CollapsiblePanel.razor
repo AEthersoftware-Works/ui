@@ -1,0 +1,27 @@
+@namespace UiSdk.Blazor
+@if (Owner is not null && (Visible || KeepMounted))
+{
+    <div
+        role="region"
+        hidden="@(!Visible)"
+        data-open="@(Visible ? "" : null)"
+        @attributes="AdditionalAttributes">
+        @ChildContent
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    public CollapsibleView? Owner { get; set; }
+
+    [Parameter]
+    public bool KeepMounted { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool Visible => Owner?.Control.IsOpen() == true;
+}

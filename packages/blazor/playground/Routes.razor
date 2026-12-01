@@ -1,0 +1,25 @@
+@page "/"
+@using UiSdk.Core.Foundation.Forms
+@using UiSdk.Blazor
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+
+<h1>Checkbox and switch</h1>
+
+<Checkbox @bind-Checked="accepted" Name="accepted">
+    <CheckboxIndicator>checked</CheckboxIndicator>
+    Accept
+</Checkbox>
+<p>Checkbox: @accepted</p>
+
+<Switch DefaultChecked="CheckedState.Checked" Controller="switchController">
+    <CheckboxIndicator />
+    Notifications
+</Switch>
+<button type="button" @onclick="Flip">Toggle switch from outside</button>
+
+@code {
+    private CheckedState accepted;
+    private readonly SwitchController switchController = SwitchController.Create();
+
+    private void Flip() => switchController.Toggle();
+}

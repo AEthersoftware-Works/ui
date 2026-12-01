@@ -1,0 +1,43 @@
+@namespace UiSdk.Blazor
+<input
+    id="@Id"
+    name="@(Name ?? Field?.Name)"
+    value="@Value"
+    disabled="@(Disabled || Field?.Disabled == true)"
+    readonly="@ReadOnly"
+    required="@Required"
+    aria-invalid="@(Field?.Invalid == true ? "true" : null)"
+    @oninput="OnInput"
+    @attributes="AdditionalAttributes" />
+
+@code {
+    [CascadingParameter]
+    public FieldContext? Field { get; set; }
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [Parameter]
+    public string? Name { get; set; }
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    [Parameter]
+    public bool Required { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task OnInput(ChangeEventArgs eventArgs) =>
+        ValueChanged.InvokeAsync(eventArgs.Value as string);
+}

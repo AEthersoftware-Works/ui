@@ -1,0 +1,37 @@
+@namespace UiSdk.Blazor
+<button
+    type="button"
+    role="separator"
+    aria-orientation="@(Owner?.Orientation == "vertical" ? "horizontal" : "vertical")"
+    tabindex="@(Owner?.Disabled == true ? -1 : 0)"
+    @onkeydown="KeyDown"
+    @attributes="AdditionalAttributes"></button>
+
+@code {
+    [CascadingParameter]
+    public Resizable? Owner { get; set; }
+
+    [Parameter]
+    public int Index { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        var grow = Owner?.Orientation == "vertical" ? "ArrowDown" : "ArrowRight";
+        var shrink = Owner?.Orientation == "vertical" ? "ArrowUp" : "ArrowLeft";
+        var step = eventArgs.ShiftKey ? 10 : Owner?.Step ?? 1;
+        if (eventArgs.Key == grow)
+        {
+            return Owner?.Nudge(Index, step) ?? Task.CompletedTask;
+        }
+
+        if (eventArgs.Key == shrink)
+        {
+            return Owner?.Nudge(Index, -step) ?? Task.CompletedTask;
+        }
+
+        return Task.CompletedTask;
+    }
+}

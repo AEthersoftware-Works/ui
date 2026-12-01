@@ -1,0 +1,64 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Image
+<div tabindex="0" @onkeydown="KeyDown" data-shape="@Shape" @attributes="AdditionalAttributes">
+    <img src="@Src" alt="" />
+    <div
+        data-slot="crop"
+        style="left:@(_control.Crop.X / ImageWidth * 100)%;top:@(_control.Crop.Y / ImageHeight * 100)%;width:@(_control.Crop.Width / ImageWidth * 100)%;height:@(_control.Crop.Height / ImageHeight * 100)%"></div>
+</div>
+
+@code {
+    private readonly CropControl _control = new();
+
+    [Parameter]
+    public string? Src { get; set; }
+
+    [Parameter]
+    public CropRect? Crop { get; set; }
+
+    [Parameter]
+    public EventCallback<CropRect> CropChanged { get; set; }
+
+    [Parameter]
+    public double? AspectRatio { get; set; }
+
+    [Parameter]
+    public string Shape { get; set; } = "rectangle";
+
+    [Parameter]
+    public double ImageWidth { get; set; } = 100;
+
+    [Parameter]
+    public double ImageHeight { get; set; } = 100;
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet() =>
+        _control.Configure(Crop, AspectRatio, ImageWidth, ImageHeight);
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        var (dx, dy) = eventArgs.Key switch
+        {
+            "ArrowLeft" => (-1d, 0d),
+            "ArrowRight" => (1d, 0d),
+            "ArrowUp" => (0d, -1d),
+            "ArrowDown" => (0d, 1d),
+            _ => (0d, 0d),
+        };
+        if (dx == 0 && dy == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (!_control.Nudge(dx, dy, ImageWidth, ImageHeight))
+        {
+            return Task.CompletedTask;
+        }
+
+        return CropChanged.HasDelegate
+            ? CropChanged.InvokeAsync(_control.Crop)
+            : InvokeAsync(StateHasChanged);
+    }
+}

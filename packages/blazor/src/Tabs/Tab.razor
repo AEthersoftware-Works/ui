@@ -1,0 +1,60 @@
+@namespace UiSdk.Blazor
+@implements IDisposable
+<button
+    type="button"
+    role="tab"
+    id="@Id"
+    aria-selected="@Aria.Flag(Selected)"
+    aria-controls="@PanelId"
+    tabindex="@(Selected ? 0 : -1)"
+    disabled="@IsDisabled"
+    data-selected="@(Selected ? "" : null)"
+    @ref="_element"
+    @onclick="Press"
+    @attributes="AdditionalAttributes">
+    @ChildContent
+</button>
+
+@code {
+    [CascadingParameter]
+    public TabsView? Owner { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private ElementReference _element;
+    private readonly string _id = $"tab-{Guid.NewGuid():N}";
+
+    public string Id => _id;
+
+    public string PanelId => $"{_id}-panel";
+
+    private bool Selected => Owner?.Control.IsSelected(Value) == true;
+
+    private bool IsDisabled => Disabled || Owner?.Disabled == true;
+
+    protected override void OnParametersSet() =>
+        Owner?.Control.Register(Value, Disabled, () => _ = _element.FocusAsync());
+
+    public void Dispose() => Owner?.Control.Unregister(Value);
+
+    private Task Press()
+    {
+        if (Owner is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        Owner.Control.Press(Value);
+        return Owner.Refresh();
+    }
+}

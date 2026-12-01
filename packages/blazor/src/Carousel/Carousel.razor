@@ -1,0 +1,87 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Selection
+<div aria-roledescription="carousel" @onkeydown="KeyDown" @attributes="AdditionalAttributes">
+    <button type="button" @onclick="Previous">Previous</button>
+    <div aria-live="polite">Page @_control.GetPage() of @_control.State.PageCount</div>
+    <button type="button" @onclick="Next">Next</button>
+    <CascadingValue Value="_control.GetPage()" Name="CarouselPage" IsFixed="false">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+@code {
+    private readonly CarouselControl _control = new();
+    private bool _supplied;
+
+    [Parameter]
+    public int Page { get; set; } = 1;
+
+    [Parameter]
+    public EventCallback<int> PageChanged { get; set; }
+
+    [Parameter]
+    public int DefaultPage { get; set; } = 1;
+
+    [Parameter]
+    public int PageCount { get; set; } = 1;
+
+    [Parameter]
+    public bool Loop { get; set; }
+
+    [Parameter]
+    public string Orientation { get; set; } = "horizontal";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        if (parameters.TryGetValue<int>(nameof(Page), out var page))
+        {
+            _supplied = true;
+            Page = page;
+        }
+
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override void OnParametersSet() =>
+        _control.Configure(_supplied || PageChanged.HasDelegate, Page, DefaultPage, PageCount, Loop);
+
+    private Task Next() => Go(_control.GetPage() + 1);
+
+    private Task Previous() => Go(_control.GetPage() - 1);
+
+    private Task Go(int page)
+    {
+        if (PageChanged.HasDelegate)
+        {
+            var next = Loop
+                ? ((page - 1) % PageCount + PageCount) % PageCount + 1
+                : Math.Clamp(page, 1, PageCount);
+            return next == Page ? Task.CompletedTask : PageChanged.InvokeAsync(next);
+        }
+
+        _control.SetPage(page);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private Task KeyDown(KeyboardEventArgs eventArgs)
+    {
+        var horizontal = Orientation != "vertical";
+        if (eventArgs.Key == (horizontal ? "ArrowRight" : "ArrowDown"))
+        {
+            return Next();
+        }
+
+        if (eventArgs.Key == (horizontal ? "ArrowLeft" : "ArrowUp"))
+        {
+            return Previous();
+        }
+
+        return Task.CompletedTask;
+    }
+}

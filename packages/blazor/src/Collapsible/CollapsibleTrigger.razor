@@ -1,0 +1,41 @@
+@namespace UiSdk.Blazor
+@if (Owner is not null)
+{
+    <button
+        type="button"
+        @ref="Owner.Trigger"
+        aria-expanded="@(Owner.Control.IsOpen() ? "true" : "false")"
+        aria-disabled="@(Owner.Control.State.IsDisabled ? "true" : null)"
+        data-open="@(Owner.Control.IsOpen() ? "" : null)"
+        disabled="@Disabled"
+        @onclick="Press"
+        @onclick:preventDefault
+        @attributes="AdditionalAttributes">
+        @ChildContent
+    </button>
+}
+
+@code {
+    [CascadingParameter]
+    public CollapsibleView? Owner { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task Press()
+    {
+        if (Owner is null || Disabled)
+        {
+            return Task.CompletedTask;
+        }
+
+        Owner.Control.Press();
+        return Owner.Refresh();
+    }
+}
