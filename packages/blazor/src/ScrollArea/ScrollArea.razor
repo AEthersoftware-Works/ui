@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div style="overflow:auto" @attributes="AdditionalAttributes" data-slot="scroll-area">@ChildContent</div>
+<div style="overflow:auto" @attributes="AdditionalAttributes" data-slot="@PartNames.For("scroll-area")">@ChildContent</div>
 
 @code {
     /// <summary>The content inside this part.</summary>

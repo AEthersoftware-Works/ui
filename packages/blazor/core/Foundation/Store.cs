@@ -10,6 +10,8 @@ public sealed class Store<T>
     private readonly HashSet<string> _live;
     private readonly List<StoreListener> _listeners = [];
     private T _state;
+    private Func<T, T>? _follow;
+    private T? _viewed;
 
     public Store(T initial, params IEnumerable<string> live)
     {
@@ -21,7 +23,25 @@ public sealed class Store<T>
 
     public int Writes { get; private set; }
 
-    public T Get() => _state;
+    public T Get() => _viewed ?? (_follow is null ? _state : _follow(_state));
+
+    public T Held() => _state;
+
+    public void Follow(Func<T, T> read) => _follow = read;
+
+    public TResult View<TResult>(T next, Func<TResult> read)
+    {
+        var before = _viewed;
+        _viewed = next;
+        try
+        {
+            return read();
+        }
+        finally
+        {
+            _viewed = before;
+        }
+    }
 
     public void Set(T next, bool delivered = false)
     {

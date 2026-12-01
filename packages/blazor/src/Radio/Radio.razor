@@ -6,7 +6,7 @@
     disabled="@(Disabled || Group?.Disabled == true)"
     data-checked="@(Checked ? "" : null)"
     @onclick="Press"
-    @attributes="AdditionalAttributes" data-slot="radio">
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("radio")">
     @ChildContent
 </button>
 

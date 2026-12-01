@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div role="none" data-slot="menubar-menu">
+<div role="none" data-slot="@PartNames.For("menubar", "menu")">
     <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="@Aria.Flag(Open)" disabled="@Owner?.Disabled" @onclick="Toggle">
         @Label
     </button>

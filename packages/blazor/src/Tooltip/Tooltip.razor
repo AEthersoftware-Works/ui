@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @inherits PopupView
-<span data-slot="tooltip" @onmouseenter="Show" @onmouseleave="Hide" @onfocusin="Show" @onfocusout="Hide" @attributes="AdditionalAttributes">
+<span data-slot="@PartNames.For("tooltip")" @onmouseenter="Show" @onmouseleave="Hide" @onfocusin="Show" @onfocusout="Hide" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </span>
 

@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Item is not null && (Item.IsOpen || KeepMounted))
 {
-    <div role="region" hidden="@(!Item.IsOpen)" data-open="@(Item.IsOpen ? "" : null)" @attributes="AdditionalAttributes" data-slot="accordion-panel">
+    <div role="region" hidden="@(!Item.IsOpen)" data-open="@(Item.IsOpen ? "" : null)" @attributes="AdditionalAttributes" data-slot="@PartNames.For("accordion", "panel")">
         @ChildContent
     </div>
 }

@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
-<div role="tree" @attributes="AdditionalAttributes" data-slot="tree">
+<div role="tree" @attributes="AdditionalAttributes" data-slot="@PartNames.For("tree")">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </div>
 

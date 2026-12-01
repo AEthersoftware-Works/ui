@@ -11,7 +11,7 @@
     data-selected="@(Selected ? "" : null)"
     @ref="_element"
     @onclick="Press"
-    @attributes="AdditionalAttributes" data-slot="tabs-tab">
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("tabs", "tab")">
     @ChildContent
 </button>
 

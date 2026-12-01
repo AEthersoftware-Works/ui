@@ -1,4 +1,5 @@
 using UiSdk.Core.Foundation;
+using UiSdk.Core.Foundation.Kernel;
 
 namespace UiSdk.Core.Foundation.Disclosure;
 
@@ -96,59 +97,27 @@ public sealed class CollapsibleControl
 
 public sealed class CollapsibleController
 {
-    private CollapsibleControl? _control;
-    private bool _hasAttached;
+    private readonly ControllerHost<CollapsibleControl> _host = new();
 
     public static CollapsibleController Create() => new();
 
-    public bool IsOpen() => _control?.IsOpen() ?? false;
+    public bool IsOpen() => _host.Current?.IsOpen() ?? false;
 
     public bool SetOpen(bool isOpen, CollapsibleChangeOptions? options = null) =>
-        _control?.SetOpen(isOpen, options) ?? Missed(nameof(SetOpen));
+        _host.Call(nameof(SetOpen), control => control.SetOpen(isOpen, options), false);
 
     public bool Open(CollapsibleChangeOptions? options = null) =>
-        _control?.Open(options) ?? Missed(nameof(Open));
+        _host.Call(nameof(Open), control => control.Open(options), false);
 
     public bool Close(CollapsibleChangeOptions? options = null) =>
-        _control?.Close(options) ?? Missed(nameof(Close));
+        _host.Call(nameof(Close), control => control.Close(options), false);
 
     public bool Toggle(CollapsibleChangeOptions? options = null) =>
-        _control?.Toggle(options) ?? Missed(nameof(Toggle));
+        _host.Call(nameof(Toggle), control => control.Toggle(options), false);
 
-    public void Focus()
-    {
-        if (_control is null)
-        {
-            Missed(nameof(Focus));
-            return;
-        }
+    public void Focus() => _host.Call(nameof(Focus), control => control.Focus());
 
-        _control.Focus();
-    }
+    internal void Attach(CollapsibleControl control) => _host.Attach(control);
 
-    internal void Attach(CollapsibleControl control)
-    {
-        _control = control;
-        _hasAttached = true;
-    }
-
-    internal void Detach(CollapsibleControl control)
-    {
-        if (_control == control)
-        {
-            _control = null;
-        }
-    }
-
-    private bool Missed(string name)
-    {
-        if (!_hasAttached)
-        {
-            Console.Error.WriteLine(
-                $"{name}() was called before its component attached and did nothing."
-            );
-        }
-
-        return false;
-    }
+    internal void Detach(CollapsibleControl control) => _host.Detach(control);
 }

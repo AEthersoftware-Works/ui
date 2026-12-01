@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Forms
-<div @attributes="AdditionalAttributes" data-slot="otp-input">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("otp-input")">
     @for (var index = 0; index < _control.Length; index++)
     {
         var slot = index;

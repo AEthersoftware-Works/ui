@@ -9,7 +9,7 @@
         data-open="@(Item.IsOpen ? "" : null)"
         @onclick="Item.Press"
         @onclick:preventDefault
-        @attributes="AdditionalAttributes" data-slot="accordion-trigger">
+        @attributes="AdditionalAttributes" data-slot="@PartNames.For("accordion", "trigger")">
         @ChildContent
     </button>
 }

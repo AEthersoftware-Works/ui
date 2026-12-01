@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Owner?.Control.IsOpen() == true)
 {
-    <div role="tooltip" @attributes="AdditionalAttributes" data-slot="tooltip-content">@ChildContent</div>
+    <div role="tooltip" @attributes="AdditionalAttributes" data-slot="@PartNames.For("tooltip", "content")">@ChildContent</div>
 }
 
 @code {

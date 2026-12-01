@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @onmouseenter="Hover" @attributes="AdditionalAttributes" data-slot="navigation-menu-item">
+<div @onmouseenter="Hover" @attributes="AdditionalAttributes" data-slot="@PartNames.For("navigation-menu", "item")">
     <button type="button" aria-expanded="@Aria.Flag(Open)" @onclick="Press">@Label</button>
     @if (Open)
     {

@@ -10,7 +10,7 @@
         disabled="@Disabled"
         @onclick="Press"
         @onclick:preventDefault
-        @attributes="AdditionalAttributes" data-slot="collapsible-trigger">
+        @attributes="AdditionalAttributes" data-slot="@PartNames.For("collapsible", "trigger")">
         @ChildContent
     </button>
 }

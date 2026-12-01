@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Owner?.Control.IsOpen() == true)
 {
-    <div role="dialog" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="popover-content">@ChildContent</div>
+    <div role="dialog" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="@PartNames.For("popover", "content")">@ChildContent</div>
 }
 
 @code {

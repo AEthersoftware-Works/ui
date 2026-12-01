@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Color
-<div @attributes="AdditionalAttributes" data-slot="color-picker">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("color-picker")">
     <input type="color" value="@Hex" disabled="@Disabled" @onchange="Pick" />
     <input value="@Value" disabled="@Disabled" readonly="@ReadOnly" @onchange="Pick" />
 </div>

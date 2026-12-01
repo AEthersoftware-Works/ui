@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @inherits PopupView
-<div data-slot="dialog" style="display:contents">
+<div data-slot="@PartNames.For("dialog")" style="display:contents">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

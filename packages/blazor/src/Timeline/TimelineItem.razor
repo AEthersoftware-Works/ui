@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<li data-status="@Status" @attributes="AdditionalAttributes" data-slot="timeline-item">@ChildContent</li>
+<li data-status="@Status" @attributes="AdditionalAttributes" data-slot="@PartNames.For("timeline", "item")">@ChildContent</li>
 
 @code {
     /// <summary>Where the item sits in the timeline: upcoming, current, or done.</summary>

@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div style="@Style" @attributes="AdditionalAttributes" data-slot="resizable-panel">@ChildContent</div>
+<div style="@Style" @attributes="AdditionalAttributes" data-slot="@PartNames.For("resizable", "panel")">@ChildContent</div>
 
 @code {
     [CascadingParameter]

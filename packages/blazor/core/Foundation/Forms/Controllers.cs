@@ -1,58 +1,27 @@
 using UiSdk.Core.Foundation;
+using UiSdk.Core.Foundation.Kernel;
 
 namespace UiSdk.Core.Foundation.Forms;
 
 public sealed class CheckboxController
 {
-    private ToggleControl? _control;
-    private bool _hasAttached;
+    private readonly ControllerHost<ToggleControl> _host = new();
 
     public static CheckboxController Create() => new();
 
-    public CheckedState GetChecked() => _control?.GetChecked() ?? CheckedState.Unchecked;
+    public CheckedState GetChecked() => _host.Current?.GetChecked() ?? CheckedState.Unchecked;
 
     public bool SetChecked(CheckedState checkedState, CheckboxChangeOptions? options = null) =>
-        _control?.SetChecked(checkedState, options) ?? Warn(nameof(SetChecked));
+        _host.Call(nameof(SetChecked), control => control.SetChecked(checkedState, options), false);
 
     public bool Toggle(CheckboxChangeOptions? options = null) =>
-        _control?.Toggle(options) ?? Warn(nameof(Toggle));
+        _host.Call(nameof(Toggle), control => control.Toggle(options), false);
 
-    public void Focus()
-    {
-        if (_control is null)
-        {
-            Warn(nameof(Focus));
-            return;
-        }
+    public void Focus() => _host.Call(nameof(Focus), control => control.Focus());
 
-        _control.Focus();
-    }
+    internal void Attach(ToggleControl control) => _host.Attach(control);
 
-    internal void Attach(ToggleControl control)
-    {
-        _control = control;
-        _hasAttached = true;
-    }
-
-    internal void Detach(ToggleControl control)
-    {
-        if (_control == control)
-        {
-            _control = null;
-        }
-    }
-
-    private bool Warn(string name)
-    {
-        if (!_hasAttached)
-        {
-            Console.Error.WriteLine(
-                $"{name}() was called before its component attached and did nothing."
-            );
-        }
-
-        return false;
-    }
+    internal void Detach(ToggleControl control) => _host.Detach(control);
 }
 
 public sealed class SwitchController

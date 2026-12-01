@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Owner?.Control.IsOpen() == true)
 {
-    <div role="dialog" @attributes="AdditionalAttributes" data-slot="hover-card-content">@ChildContent</div>
+    <div role="dialog" @attributes="AdditionalAttributes" data-slot="@PartNames.For("hover-card", "content")">@ChildContent</div>
 }
 
 @code {

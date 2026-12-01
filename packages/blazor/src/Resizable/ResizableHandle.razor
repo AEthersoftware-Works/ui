@@ -5,7 +5,7 @@
     aria-orientation="@(Owner?.Orientation == "vertical" ? "horizontal" : "vertical")"
     tabindex="@(Owner?.Disabled == true ? -1 : 0)"
     @onkeydown="KeyDown"
-    @attributes="AdditionalAttributes" data-slot="resizable-handle"></button>
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("resizable", "handle")"></button>
 
 @code {
     [CascadingParameter]

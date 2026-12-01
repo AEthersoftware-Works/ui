@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @attributes="AdditionalAttributes" data-slot="trigger-menu">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("trigger-menu")">
     <textarea value="@Value" @oninput="Type" @onkeydown="KeyDown"></textarea>
     @if (_open)
     {

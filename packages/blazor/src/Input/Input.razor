@@ -8,7 +8,7 @@
     required="@Required"
     aria-invalid="@(Field?.Invalid == true ? "true" : null)"
     @oninput="OnInput"
-    @attributes="AdditionalAttributes" / data-slot="input">
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("input")" />
 
 @code {
     [CascadingParameter]

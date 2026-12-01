@@ -3,7 +3,7 @@
     role="@(Decorative ? "none" : "separator")"
     aria-orientation="@(Decorative ? null : Orientation == SeparatorOrientation.Vertical ? "vertical" : "horizontal")"
     data-orientation="@Orientation.ToString().ToLowerInvariant()"
-    @attributes="AdditionalAttributes" data-slot="separator"></div>
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("separator")"></div>
 
 @code {
     /// <summary>Which way it runs, which picks the arrow keys that move.</summary>

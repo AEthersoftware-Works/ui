@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @inherits PopupView
 <CascadingValue Value="this" IsFixed="false">
-    <button type="button" aria-haspopup="listbox" aria-expanded="@Aria.Flag(Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes" data-slot="select">
+    <button type="button" aria-haspopup="listbox" aria-expanded="@Aria.Flag(Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes" data-slot="@PartNames.For("select")">
         @(Value ?? Placeholder)
     </button>
     @if (Control.IsOpen())

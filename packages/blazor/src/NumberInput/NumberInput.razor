@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Forms
-<div @attributes="AdditionalAttributes" data-slot="number-input">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("number-input")">
     <input
         type="text"
         inputmode="decimal"

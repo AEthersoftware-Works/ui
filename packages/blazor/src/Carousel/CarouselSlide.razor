@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Page == Current)
 {
-    <div role="group" aria-roledescription="slide" @attributes="AdditionalAttributes" data-slot="carousel-slide">@ChildContent</div>
+    <div role="group" aria-roledescription="slide" @attributes="AdditionalAttributes" data-slot="@PartNames.For("carousel", "slide")">@ChildContent</div>
 }
 
 @code {

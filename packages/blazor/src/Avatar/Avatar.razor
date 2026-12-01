@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<span data-status="@_status" @attributes="AdditionalAttributes" data-slot="avatar">
+<span data-status="@_status" @attributes="AdditionalAttributes" data-slot="@PartNames.For("avatar")">
     @if (_status != "error")
     {
         <img src="@Src" alt="@Alt" @onload="Loaded" @onerror="Failed" />

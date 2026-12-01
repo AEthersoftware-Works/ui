@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Show)
 {
-    <div role="alert" @attributes="AdditionalAttributes" data-slot="field-error">@ChildContent</div>
+    <div role="alert" @attributes="AdditionalAttributes" data-slot="@PartNames.For("field", "error")">@ChildContent</div>
 }
 
 @code {

@@ -16,7 +16,7 @@
     data-required="@(Snapshot.Required ? "" : null)"
     @onclick="Press"
     @onclick:preventDefault
-    @attributes="AdditionalAttributes" data-slot="switch">
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("switch")">
     <CascadingValue Value="Snapshot" IsFixed="false">
         <CascadingValue Value="@("switch")" Name="SlotOwner" IsFixed="true">
             @ChildContent

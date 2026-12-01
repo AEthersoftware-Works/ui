@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div role="menubar" aria-orientation="@Orientation" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="menubar">
+<div role="menubar" aria-orientation="@Orientation" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="@PartNames.For("menubar")">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </div>
 

@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<button type="button" @onclick="Close" @attributes="AdditionalAttributes" data-slot="dialog-close">@ChildContent</button>
+<button type="button" @onclick="Close" @attributes="AdditionalAttributes" data-slot="@PartNames.For("dialog", "close")">@ChildContent</button>
 
 @code {
     [CascadingParameter]

@@ -8,7 +8,7 @@
         hidden="@(!Selected)"
         tabindex="0"
         data-selected="@(Selected ? "" : null)"
-        @attributes="AdditionalAttributes" data-slot="tabs-panel">
+        @attributes="AdditionalAttributes" data-slot="@PartNames.For("tabs", "panel")">
         @ChildContent
     </div>
 }

@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Visible)
 {
-    <button type="button" @onclick="OnSelect" @attributes="AdditionalAttributes" data-slot="command-item">@ChildContent</button>
+    <button type="button" @onclick="OnSelect" @attributes="AdditionalAttributes" data-slot="@PartNames.For("command", "item")">@ChildContent</button>
 }
 
 @code {

@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<button type="button" aria-expanded="@Aria.Flag(Owner?.Control.IsOpen())" aria-haspopup="dialog" @onclick="Toggle" @attributes="AdditionalAttributes" data-slot="dialog-trigger">
+<button type="button" aria-expanded="@Aria.Flag(Owner?.Control.IsOpen())" aria-haspopup="dialog" @onclick="Toggle" @attributes="AdditionalAttributes" data-slot="@PartNames.For("dialog", "trigger")">
     @ChildContent
 </button>
 

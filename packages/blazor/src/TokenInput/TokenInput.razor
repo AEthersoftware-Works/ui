@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Forms
-<div @attributes="AdditionalAttributes" data-slot="token-input">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("token-input")">
     @foreach (var token in _control.Tokens)
     {
         <span>

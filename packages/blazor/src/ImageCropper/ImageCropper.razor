@@ -1,9 +1,9 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Image
-<div tabindex="0" @onkeydown="KeyDown" data-shape="@Shape" @attributes="AdditionalAttributes" data-slot="image-cropper">
+<div tabindex="0" @onkeydown="KeyDown" data-shape="@Shape" @attributes="AdditionalAttributes" data-slot="@PartNames.For("image-cropper")">
     <img src="@Src" alt="" />
     <div
-        data-slot="crop"
+        data-slot="@PartNames.For("image-cropper", "crop")"
         style="left:@(_control.Crop.X / ImageWidth * 100)%;top:@(_control.Crop.Y / ImageHeight * 100)%;width:@(_control.Crop.Width / ImageWidth * 100)%;height:@(_control.Crop.Height / ImageHeight * 100)%"></div>
 </div>
 

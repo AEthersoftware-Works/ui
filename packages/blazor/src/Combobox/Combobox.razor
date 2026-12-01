@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @attributes="AdditionalAttributes" data-slot="combobox">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("combobox")">
     <input
         role="combobox"
         aria-expanded="@Aria.Flag(_open)"

@@ -6,8 +6,8 @@
     aria-valuemax="@Max"
     aria-valuenow="@Value"
     data-status="@Status.ToString().ToLowerInvariant()"
-    @attributes="AdditionalAttributes" data-slot="progress">
-    <div data-slot="progress-indicator" style="width:@(Percent ?? 0)%"></div>
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("progress")">
+    <div data-slot="@PartNames.For("progress", "indicator")" style="width:@(Percent ?? 0)%"></div>
     @ChildContent
 </div>
 

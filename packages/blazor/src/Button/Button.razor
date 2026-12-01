@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<button type="@Type" disabled="@(Disabled || Field?.Disabled == true)" @attributes="AdditionalAttributes" data-slot="button">
+<button type="@Type" disabled="@(Disabled || Field?.Disabled == true)" @attributes="AdditionalAttributes" data-slot="@PartNames.For("button")">
     @ChildContent
 </button>
 

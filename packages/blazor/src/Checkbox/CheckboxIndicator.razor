@@ -11,7 +11,7 @@
     [CascadingParameter(Name = "SlotOwner")]
     public string? SlotOwner { get; set; }
 
-    private string Slot => $"{SlotOwner ?? "checkbox"}-indicator";
+    private string Slot => PartNames.For(SlotOwner ?? "checkbox", "indicator");
 
     /// <summary>Whether it stays in the page, hidden, while closed.</summary>
     [Parameter]

@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div data-disabled="@(Disabled ? "" : null)" data-invalid="@(Invalid == true ? "" : null)" @attributes="AdditionalAttributes" data-slot="field">
+<div data-disabled="@(Disabled ? "" : null)" data-invalid="@(Invalid == true ? "" : null)" @attributes="AdditionalAttributes" data-slot="@PartNames.For("field")">
     <CascadingValue Value="Context" IsFixed="false">
         @ChildContent
     </CascadingValue>

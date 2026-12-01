@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation
 @using UiSdk.Core.Foundation.Selection
-<nav aria-label="@Label" @attributes="AdditionalAttributes" data-slot="pagination">
+<nav aria-label="@Label" @attributes="AdditionalAttributes" data-slot="@PartNames.For("pagination")">
     <button type="button" disabled="@(_control.GetPage() <= 1)" @onclick="() => Go(_control.GetPage() - 1)">Previous</button>
     @foreach (var page in _control.Pages(Siblings, Boundaries))
     {

@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div role="treeitem" aria-expanded="@(HasChildren ? Aria.Flag(Expanded) : null)" aria-selected="@Aria.Flag(Selected)" @attributes="AdditionalAttributes" data-slot="tree-item">
+<div role="treeitem" aria-expanded="@(HasChildren ? Aria.Flag(Expanded) : null)" aria-selected="@Aria.Flag(Selected)" @attributes="AdditionalAttributes" data-slot="@PartNames.For("tree", "item")">
     <button type="button" @onclick="Choose">@ChildContent</button>
     @if (HasChildren)
     {

@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Owner?.Control.IsOpen() == true)
 {
-    <div role="dialog" aria-modal="true" data-side="@Side" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="drawer-content">@ChildContent</div>
+    <div role="dialog" aria-modal="true" data-side="@Side" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="@PartNames.For("drawer", "content")">@ChildContent</div>
 }
 
 @code {

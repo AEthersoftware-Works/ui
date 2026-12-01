@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Date
-<div @attributes="AdditionalAttributes" data-slot="calendar">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("calendar")">
     <div>
         <button type="button" @onclick="() => Shift(-1)">Previous</button>
         <span>@_control.State.Month.ToString("MMMM yyyy")</span>

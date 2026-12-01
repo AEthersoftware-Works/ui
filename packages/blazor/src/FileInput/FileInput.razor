@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<input type="file" accept="@Accept" multiple="@Multiple" disabled="@Disabled" @attributes="AdditionalAttributes" / data-slot="file-input">
+<input type="file" accept="@Accept" multiple="@Multiple" disabled="@Disabled" @attributes="AdditionalAttributes" data-slot="@PartNames.For("file-input")" />
 
 @code {
     /// <summary>The file types the browser offers, as an accept attribute.</summary>

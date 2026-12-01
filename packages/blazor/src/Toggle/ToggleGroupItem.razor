@@ -5,7 +5,7 @@
     disabled="@(Disabled || Group?.Disabled == true)"
     data-pressed="@(Pressed ? "" : null)"
     @onclick="Press"
-    @attributes="AdditionalAttributes" data-slot="toggle-item">
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("toggle", "item")">
     @ChildContent
 </button>
 

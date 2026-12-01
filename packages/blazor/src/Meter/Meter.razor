@@ -5,8 +5,8 @@
     aria-valuemin="@Min"
     aria-valuemax="@Max"
     aria-valuenow="@Value"
-    @attributes="AdditionalAttributes" data-slot="meter">
-    <div data-slot="meter-indicator" style="width:@Percent%"></div>
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("meter")">
+    <div data-slot="@PartNames.For("meter", "indicator")" style="width:@Percent%"></div>
     @ChildContent
 </div>
 

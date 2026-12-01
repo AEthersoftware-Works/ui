@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Owner?.Control.IsOpen() == true)
 {
-    <div role="menu" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="menu-content">@ChildContent</div>
+    <div role="menu" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="@PartNames.For("menu", "content")">@ChildContent</div>
 }
 
 @code {

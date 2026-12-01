@@ -5,7 +5,7 @@
         role="region"
         hidden="@(!Visible)"
         data-open="@(Visible ? "" : null)"
-        @attributes="AdditionalAttributes" data-slot="collapsible-panel">
+        @attributes="AdditionalAttributes" data-slot="@PartNames.For("collapsible", "panel")">
         @ChildContent
     </div>
 }

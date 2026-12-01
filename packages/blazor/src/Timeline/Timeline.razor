@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<ol @attributes="AdditionalAttributes" data-slot="timeline">@ChildContent</ol>
+<ol @attributes="AdditionalAttributes" data-slot="@PartNames.For("timeline")">@ChildContent</ol>
 
 @code {
     /// <summary>The content inside this part.</summary>

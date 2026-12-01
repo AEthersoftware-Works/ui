@@ -1,3 +1,5 @@
+using UiSdk.Core.Foundation.Kernel;
+
 namespace UiSdk.Core.Foundation;
 
 public static class CheckboxChangeReason
@@ -12,6 +14,8 @@ public sealed class ChangeDetails<TReason>
     where TReason : notnull
 {
     public required TReason Reason { get; init; }
+
+    public ChangeSource Source { get; init; } = ChangeSource.Programmatic;
 
     public bool IsCanceled { get; private set; }
 

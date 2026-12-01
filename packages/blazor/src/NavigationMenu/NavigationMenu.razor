@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<nav aria-label="@Label" @attributes="AdditionalAttributes" data-slot="navigation-menu">
+<nav aria-label="@Label" @attributes="AdditionalAttributes" data-slot="@PartNames.For("navigation-menu")">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </nav>
 

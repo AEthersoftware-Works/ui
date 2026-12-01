@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
-<div aria-roledescription="carousel" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="carousel">
+<div aria-roledescription="carousel" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="@PartNames.For("carousel")">
     <button type="button" @onclick="Previous">Previous</button>
     <div aria-live="polite">Page @_control.GetPage() of @_control.State.PageCount</div>
     <button type="button" @onclick="Next">Next</button>

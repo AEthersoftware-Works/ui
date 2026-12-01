@@ -19,7 +19,7 @@
 
 Port `packages/core/src/foundation` in this order. A line is done when two components share the type and a test calls it.
 
-- [ ] Kernel — follow/view store, change source, controller attach, part attributes
+- [x] Kernel — follow/view store, change source, controller host, part names. Checkbox and collapsible use the host. Focus, forms, and popups are still open.
 - [ ] Focus — roving tabindex and collection arrow keys, including right-to-left
 - [ ] Forms — hidden input, reset, fieldset disabled, validity
 - [ ] Popups — position, outside dismiss, focus trap, inert page

@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Date
-<div @attributes="AdditionalAttributes" data-slot="date-picker">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("date-picker")">
     <button type="button" aria-expanded="@Aria.Flag(_open)" @onclick="() => _open = !_open">@(Value ?? Placeholder)</button>
     @if (_open)
     {

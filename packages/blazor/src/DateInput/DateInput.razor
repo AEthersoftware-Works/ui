@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Date
-<div role="group" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="date-input">
+<div role="group" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="@PartNames.For("date-input")">
     <input aria-label="Year" inputmode="numeric" value="@_control.Year" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(0, eventArgs)" @onkeydown="eventArgs => Key(0, eventArgs)" />
     <input aria-label="Month" inputmode="numeric" value="@_control.Month" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(1, eventArgs)" @onkeydown="eventArgs => Key(1, eventArgs)" />
     <input aria-label="Day" inputmode="numeric" value="@_control.Day" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(2, eventArgs)" @onkeydown="eventArgs => Key(2, eventArgs)" />

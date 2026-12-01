@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Toast
-<div role="region" aria-label="Notifications" @attributes="AdditionalAttributes" data-slot="toast">
+<div role="region" aria-label="Notifications" @attributes="AdditionalAttributes" data-slot="@PartNames.For("toast")">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
     @foreach (var item in Store.Items)
     {

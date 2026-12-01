@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation
 @using UiSdk.Core.Foundation.Selection
-<div role="radiogroup" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="rating">
+<div role="radiogroup" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="@PartNames.For("rating")">
     @for (var score = 1; score <= _control.State.Max; score++)
     {
         var current = score;

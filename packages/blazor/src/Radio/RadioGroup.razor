@@ -2,7 +2,7 @@
 @using UiSdk.Core.Foundation
 @using UiSdk.Core.Foundation.Selection
 @implements IDisposable
-<div role="radiogroup" aria-disabled="@(Disabled ? "true" : null)" @attributes="AdditionalAttributes" data-slot="radio-group">
+<div role="radiogroup" aria-disabled="@(Disabled ? "true" : null)" @attributes="AdditionalAttributes" data-slot="@PartNames.For("radio", "group")">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

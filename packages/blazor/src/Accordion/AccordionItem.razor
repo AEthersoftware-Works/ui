@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @implements IDisposable
-<div data-open="@(IsOpen ? "" : null)" data-disabled="@(Disabled ? "" : null)" @attributes="AdditionalAttributes" data-slot="accordion-item">
+<div data-open="@(IsOpen ? "" : null)" data-disabled="@(Disabled ? "" : null)" @attributes="AdditionalAttributes" data-slot="@PartNames.For("accordion", "item")">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

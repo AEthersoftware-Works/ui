@@ -168,7 +168,7 @@ public class ComponentTests : BunitContext
     public void Image_cropper_places_the_crop()
     {
         var cut = Render<ImageCropper>(p => p.Add(c => c.Crop, new CropRect { X = 0, Y = 0, Width = 50, Height = 50 }));
-        Assert.Contains("data-slot=\"crop\"", cut.Markup);
+        Assert.Contains("data-slot=\"image-cropper-crop\"", cut.Markup);
     }
 
     [Fact]

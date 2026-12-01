@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
-<div role="group" aria-orientation="@Orientation" data-orientation="@Orientation" @attributes="AdditionalAttributes" data-slot="resizable">
+<div role="group" aria-orientation="@Orientation" data-orientation="@Orientation" @attributes="AdditionalAttributes" data-slot="@PartNames.For("resizable")">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </div>
 

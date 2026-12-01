@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div role="toolbar" aria-label="@Label" aria-orientation="@Orientation" @attributes="AdditionalAttributes" data-slot="toolbar">
+<div role="toolbar" aria-label="@Label" aria-orientation="@Orientation" @attributes="AdditionalAttributes" data-slot="@PartNames.For("toolbar")">
     @ChildContent
 </div>
 

@@ -10,9 +10,9 @@
     aria-disabled="@(Disabled ? "true" : null)"
     data-disabled="@(Disabled ? "" : null)"
     @onkeydown="KeyDown"
-    @attributes="AdditionalAttributes" data-slot="slider">
-    <div data-slot="slider-indicator" style="width:@_control.Percent%"></div>
-    <div data-slot="slider-thumb" style="inset-inline-start:@_control.Percent%"></div>
+    @attributes="AdditionalAttributes" data-slot="@PartNames.For("slider")">
+    <div data-slot="@PartNames.For("slider", "indicator")" style="width:@_control.Percent%"></div>
+    <div data-slot="@PartNames.For("slider", "thumb")" style="inset-inline-start:@_control.Percent%"></div>
 </div>
 
 @code {

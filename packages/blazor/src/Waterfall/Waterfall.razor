@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
-<div role="grid" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="waterfall">
+<div role="grid" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="@PartNames.For("waterfall")">
     @foreach (var span in WaterfallControl.Visible(Items, _control.IsExpanded))
     {
         var current = span;
@@ -13,7 +13,7 @@
             {
                 <button type="button" @onclick="() => Expand(current.Value)">@(_control.IsExpanded(current.Value) ? "Collapse" : "Expand")</button>
             }
-            <div data-slot="bar" style="margin-inline-start:@offset%;width:@width%"></div>
+            <div data-slot="@PartNames.For("waterfall", "bar")" style="margin-inline-start:@offset%;width:@width%"></div>
         </div>
     }
 </div>

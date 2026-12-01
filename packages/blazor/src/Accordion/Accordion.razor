@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @inherits AccordionView
-<div @attributes="AdditionalAttributes" data-slot="accordion">
+<div @attributes="AdditionalAttributes" data-slot="@PartNames.For("accordion")">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation
 @using UiSdk.Core.Foundation.Selection
-<div role="group" @attributes="AdditionalAttributes" data-slot="toggle-group">
+<div role="group" @attributes="AdditionalAttributes" data-slot="@PartNames.For("toggle", "group")">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

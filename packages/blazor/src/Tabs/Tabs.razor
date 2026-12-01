@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @inherits TabsView
-<div data-orientation="@Orientation.ToString().ToLowerInvariant()" @attributes="AdditionalAttributes" data-slot="tabs">
+<div data-orientation="@Orientation.ToString().ToLowerInvariant()" @attributes="AdditionalAttributes" data-slot="@PartNames.For("tabs")">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

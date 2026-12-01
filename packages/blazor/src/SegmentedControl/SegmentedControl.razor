@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div data-slot="segmented-control">
+<div data-slot="@PartNames.For("segmented-control")">
 @if (ValueChanged.HasDelegate)
 {
     <RadioGroup Value="@Value" ValueChanged="@ValueChanged" Disabled="@Disabled" @attributes="AdditionalAttributes">

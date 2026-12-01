@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<label for="@For" @attributes="AdditionalAttributes" data-slot="field-label">@ChildContent</label>
+<label for="@For" @attributes="AdditionalAttributes" data-slot="@PartNames.For("field", "label")">@ChildContent</label>
 
 @code {
     /// <summary>The id of the control this label names.</summary>

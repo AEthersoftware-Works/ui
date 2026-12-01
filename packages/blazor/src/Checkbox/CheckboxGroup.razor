@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation
 @using UiSdk.Core.Foundation.Forms
-<div role="group" @attributes="AdditionalAttributes" data-slot="checkbox-group">
+<div role="group" @attributes="AdditionalAttributes" data-slot="@PartNames.For("checkbox", "group")">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

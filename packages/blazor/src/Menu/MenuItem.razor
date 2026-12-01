@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<button type="button" role="menuitem" disabled="@Disabled" @onclick="Choose" @attributes="AdditionalAttributes" data-slot="menu-item">@ChildContent</button>
+<button type="button" role="menuitem" disabled="@Disabled" @onclick="Choose" @attributes="AdditionalAttributes" data-slot="@PartNames.For("menu", "item")">@ChildContent</button>
 
 @code {
     [CascadingParameter]
