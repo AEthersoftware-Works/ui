@@ -97,4 +97,23 @@ public class BehaviorTests
         Assert.Equal("25,75", store.Get("layout"));
         Assert.True(CanvasHit.Contains(new Point(5, 5), 0, 0, 10, 10));
     }
+
+    [Fact]
+    public void Resizable_layout_round_trips_under_the_same_key_as_the_web_components()
+    {
+        var store = new MemoryStore();
+        ResizableLayoutStore.Save(store, "board", ["a", "b"], [25, 75]);
+
+        Assert.Contains("ui-sdk-resizable:board", store.Get("ui-sdk-resizable:board") is null ? "" : "ui-sdk-resizable:board");
+        Assert.Equal([25d, 75d], ResizableLayoutStore.Load(store, "board", ["a", "b"]));
+    }
+
+    [Fact]
+    public void Preference_ignores_a_saved_value_that_is_not_allowed()
+    {
+        var store = new MemoryStore();
+        SavedValue.Write(store, "color-scheme", "blue");
+
+        Assert.Equal("light", SavedValue.ReadAllowed(store, "color-scheme", ["light", "dark"], "light"));
+    }
 }

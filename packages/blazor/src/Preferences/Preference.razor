@@ -1,0 +1,48 @@
+@namespace UiSdk.Blazor
+@using UiSdk.Core.Foundation.Storage
+@inject IServiceProvider Services
+<div data-slot="@PartNames.For("preferences")" data-value="@Current" @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>The storage id, the same key createLocalStorage would use.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = "";
+
+    /// <summary>The value before anything allowed is saved.</summary>
+    [Parameter, EditorRequired]
+    public string DefaultValue { get; set; } = "";
+
+    /// <summary>Every value people can choose. A saved value that is not one of them is ignored.</summary>
+    [Parameter]
+    public IReadOnlyList<string> Values { get; set; } = [];
+
+    /// <summary>Where the value is kept. A registered IKeyValueStore is used when this is unset.</summary>
+    [Parameter]
+    public IKeyValueStore? Storage { get; set; }
+
+    /// <summary>The content inside this part.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Attributes written on this part's element, after its own.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private IKeyValueStore? Store => Storage ?? Services.GetService(typeof(IKeyValueStore)) as IKeyValueStore;
+
+    private string Current =>
+        Store is null ? DefaultValue : SavedValue.ReadAllowed(Store, Id, Values, DefaultValue);
+
+    public void Choose(string value)
+    {
+        if (Store is null || !Values.Contains(value))
+        {
+            return;
+        }
+
+        SavedValue.Write(Store, Id, value);
+        StateHasChanged();
+    }
+}

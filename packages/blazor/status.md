@@ -27,7 +27,7 @@ Port `packages/core/src/foundation` in this order. A line is done when two compo
 - [x] Motion — `Presence` keeps a closing part mounted until `Finish`. Collapsible and dialog do not wait on CSS yet.
 - [x] Pointer — `DragSession` reports a drag delta. Slider, resizable, and crop do not capture the pointer yet.
 - [x] Date, color, number, image, text — calendar and date input, `ColorValue`, `NumberRange` (slider and number input), crop box, `TextValue` (input and password).
-- [x] Canvas, gauge, preferences, shortcuts, storage — `CanvasHit`, `GaugeMath` (progress and meter), `MotionPreference`, `Shortcut` (autocomplete and trigger menu), `MemoryStore`.
+- [x] Canvas, gauge, preferences, shortcuts, storage — `CanvasHit`, `GaugeMath`, `MotionPreference`, `Shortcut`, `IKeyValueStore`. Resizable saves layouts and `Preference` reads an allowed value. The browser `storage` event and cookie script are not ported; the app supplies the store.
 
 A checked component has a Blazor part and, where it has behavior, a core control. It is not full parity with `packages/core`. Gaps called out on the line are still open.
 

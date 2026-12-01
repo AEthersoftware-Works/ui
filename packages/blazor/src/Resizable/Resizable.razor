@@ -1,5 +1,7 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
+@using UiSdk.Core.Foundation.Storage
+@inject IServiceProvider Services
 <div role="group" aria-orientation="@Orientation" data-orientation="@Orientation" @attributes="AdditionalAttributes" data-slot="@PartNames.For("resizable")">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </div>
@@ -24,6 +26,14 @@
     [Parameter]
     public double Step { get; set; } = 1;
 
+    /// <summary>The id layouts are saved under, as ui-sdk-resizable:{id}. Without one, nothing is saved.</summary>
+    [Parameter]
+    public string? AutoSaveId { get; set; }
+
+    /// <summary>Where AutoSaveId saves. A registered IKeyValueStore is used when this is unset.</summary>
+    [Parameter]
+    public IKeyValueStore? Storage { get; set; }
+
     /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
@@ -42,10 +52,15 @@
 
     internal int TakePanel() => _panels++;
 
+    private IKeyValueStore? Store => Storage ?? Services.GetService(typeof(IKeyValueStore)) as IKeyValueStore;
+
     protected override void OnParametersSet()
     {
         _panels = 0;
-        _control.Configure(Layout.Count > 0 ? Layout : null, 2);
+        var saved = AutoSaveId is not null && Store is not null && Layout.Count == 0
+            ? ResizableLayoutStore.Load(Store, AutoSaveId, ["0", "1"])
+            : null;
+        _control.Configure(saved ?? (Layout.Count > 0 ? Layout : null), 2);
     }
 
     internal Task Nudge(int handle, double delta)
@@ -53,6 +68,11 @@
         if (Disabled || !_control.Nudge(handle, delta))
         {
             return Task.CompletedTask;
+        }
+
+        if (AutoSaveId is not null && Store is not null)
+        {
+            ResizableLayoutStore.Save(Store, AutoSaveId, ["0", "1"], _control.Layout);
         }
 
         return LayoutChanged.HasDelegate
