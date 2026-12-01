@@ -187,6 +187,8 @@ const internalOf = (instance: PrimitiveInstance) =>
         allowCustomValue?: () => boolean
         options?: () => { emptyItems?: unknown; disabled?: unknown }
         isBranch?: (key: string) => boolean
+        editor?: () => { element?: Element } | undefined
+        control?: unknown
       }
     }
   ).internal
@@ -596,6 +598,18 @@ function rootState(parts: Bound[]) {
   return (root ? partState(root) : {}) as Record<string, unknown>
 }
 
+// Whether a person can type in a field: a text input, or an editor's contenteditable root.
+function isWritable(el: Element) {
+  if (el.matches('[aria-readonly="true"], [aria-disabled="true"]')) {
+    return false
+  }
+  if (el.matches("input, textarea")) {
+    return !el.matches(":disabled, [readonly]")
+  }
+  const editable = el.closest("[contenteditable]")
+  return !!editable && editable.getAttribute("contenteditable") !== "false"
+}
+
 // A person opens a popup from its triggers, so a closed one whose triggers are all disabled stays
 // closed, and so does a disabled tooltip or hover card.
 function staysClosed(instance: PrimitiveInstance, parts: Bound[]) {
@@ -651,6 +665,19 @@ function isComponentDisabled(
   const fields = parts.filter((part) =>
     part.el.matches("input, textarea, select")
   )
+  // A text field or a trigger menu writes into its own field, which a person can't type in
+  // while it's read-only, even when only the element says so, through a ref or `render`.
+  const internal = internalOf(instance)
+  const control =
+    typeof internal?.control === "function"
+      ? (internal.control() as Element | undefined)
+      : undefined
+  const field =
+    internal?.editor?.()?.element ??
+    (control?.matches("input, textarea") ? control : undefined)
+  if (field && !isWritable(field)) {
+    return true
+  }
   return (
     !!rootOf(parts)?.matches(":disabled") ||
     (fields.length > 0 && fields.every((part) => part.el.matches(":disabled")))
