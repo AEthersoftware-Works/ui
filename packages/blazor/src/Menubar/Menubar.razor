@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div role="menubar" aria-orientation="@Orientation" @onkeydown="KeyDown" @attributes="AdditionalAttributes">
+<div role="menubar" aria-orientation="@Orientation" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="menubar">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </div>
 
@@ -7,18 +7,23 @@
     private readonly List<string> _order = [];
     private string? _open;
 
+    /// <summary>Which way it runs, which picks the arrow keys that move.</summary>
     [Parameter]
     public string Orientation { get; set; } = "horizontal";
 
+    /// <summary>Whether it wraps from the last item to the first.</summary>
     [Parameter]
     public bool Loop { get; set; } = true;
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

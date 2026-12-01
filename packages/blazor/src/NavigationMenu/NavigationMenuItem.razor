@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @onmouseenter="Hover" @attributes="AdditionalAttributes">
+<div @onmouseenter="Hover" @attributes="AdditionalAttributes" data-slot="navigation-menu-item">
     <button type="button" aria-expanded="@Aria.Flag(Open)" @onclick="Press">@Label</button>
     @if (Open)
     {
@@ -14,12 +14,15 @@
     [Parameter, EditorRequired]
     public string Value { get; set; } = "";
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string? Label { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

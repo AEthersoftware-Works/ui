@@ -5,24 +5,29 @@
     aria-valuemin="@Min"
     aria-valuemax="@Max"
     aria-valuenow="@Value"
-    @attributes="AdditionalAttributes">
-    <div data-slot="indicator" style="width:@Percent%"></div>
+    @attributes="AdditionalAttributes" data-slot="meter">
+    <div data-slot="meter-indicator" style="width:@Percent%"></div>
     @ChildContent
 </div>
 
 @code {
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public double Value { get; set; }
 
+    /// <summary>The lowest value.</summary>
     [Parameter]
     public double Min { get; set; }
 
+    /// <summary>The highest value.</summary>
     [Parameter]
     public double Max { get; set; } = 100;
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

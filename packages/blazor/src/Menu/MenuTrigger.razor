@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<button type="button" aria-haspopup="menu" aria-expanded="@Aria.Flag(Owner?.Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes">
+<button type="button" aria-haspopup="menu" aria-expanded="@Aria.Flag(Owner?.Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes" data-slot="menu-trigger">
     @ChildContent
 </button>
 
@@ -7,9 +7,11 @@
     [CascadingParameter]
     public Menu? Owner { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

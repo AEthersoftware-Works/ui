@@ -1,9 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <RootNamespace>UiSdk.Core</RootNamespace>
     <AssemblyName>UiSdk.Core</AssemblyName>
     <Description>Behaviors for building interfaces: state, changes, and toggle controls. No UI framework.</Description>
     <PackageId>UiSdk.Core</PackageId>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="UiSdk.Core.Tests" />

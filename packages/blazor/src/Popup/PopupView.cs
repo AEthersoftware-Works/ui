@@ -8,21 +8,27 @@ public class PopupView : ComponentBase, IDisposable
     private readonly CollapsibleControl _control = new();
     private bool _supplied;
 
+    /// <summary>Whether it is open. Pass it to control it.</summary>
     [Parameter]
     public bool Open { get; set; }
 
+    /// <summary>Runs when it wants to open or close. Pair it with Open for @bind-Open.</summary>
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
+    /// <summary>Whether it starts open, when uncontrolled.</summary>
     [Parameter]
     public bool DefaultOpen { get; set; }
 
+    /// <summary>Whether Escape can close it. Close parts and triggers always can.</summary>
     [Parameter]
     public bool Dismissible { get; set; } = true;
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

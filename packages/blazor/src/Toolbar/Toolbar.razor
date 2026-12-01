@@ -1,18 +1,22 @@
 @namespace UiSdk.Blazor
-<div role="toolbar" aria-label="@Label" aria-orientation="@Orientation" @attributes="AdditionalAttributes">
+<div role="toolbar" aria-label="@Label" aria-orientation="@Orientation" @attributes="AdditionalAttributes" data-slot="toolbar">
     @ChildContent
 </div>
 
 @code {
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string? Label { get; set; }
 
+    /// <summary>Which way it runs, which picks the arrow keys that move.</summary>
     [Parameter]
     public string Orientation { get; set; } = "horizontal";
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }

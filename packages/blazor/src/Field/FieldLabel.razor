@@ -1,13 +1,16 @@
 @namespace UiSdk.Blazor
-<label for="@For" @attributes="AdditionalAttributes">@ChildContent</label>
+<label for="@For" @attributes="AdditionalAttributes" data-slot="field-label">@ChildContent</label>
 
 @code {
+    /// <summary>The id of the control this label names.</summary>
     [Parameter]
     public string? For { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }

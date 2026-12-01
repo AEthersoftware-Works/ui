@@ -3,7 +3,7 @@
     role="tablist"
     aria-orientation="@(Owner?.Orientation == UiSdk.Core.Foundation.Disclosure.TabsOrientation.Vertical ? "vertical" : null)"
     @onkeydown="KeyDown"
-    @attributes="AdditionalAttributes">
+    @attributes="AdditionalAttributes" data-slot="tabs-list">
     @ChildContent
 </div>
 
@@ -11,9 +11,11 @@
     [CascadingParameter]
     public TabsView? Owner { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

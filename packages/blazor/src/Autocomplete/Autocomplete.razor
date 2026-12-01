@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="autocomplete">
     <input
         role="combobox"
         aria-expanded="@Aria.Flag(_open)"
@@ -24,21 +24,27 @@
     private bool _open;
     private string? _highlighted;
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string Value { get; set; } = "";
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
 
+    /// <summary>The items to show and filter.</summary>
     [Parameter]
     public IReadOnlyList<string> Items { get; set; } = [];
 
+    /// <summary>Whether the suggestions open when the field gets focus.</summary>
     [Parameter]
     public bool OpenOnFocus { get; set; }
 
+    /// <summary>Whether the first suggestion is highlighted while typing, so Enter chooses it.</summary>
     [Parameter]
     public bool AutoHighlight { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

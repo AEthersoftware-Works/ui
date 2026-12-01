@@ -1,29 +1,36 @@
 @namespace UiSdk.Blazor
-<nav aria-label="@Label" @attributes="AdditionalAttributes">
+<nav aria-label="@Label" @attributes="AdditionalAttributes" data-slot="navigation-menu">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </nav>
 
 @code {
     private string? _open;
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>Whether resting the pointer on a trigger opens its panel. Pressing a trigger always does.</summary>
     [Parameter]
     public bool OpenOnHover { get; set; } = true;
 
+    /// <summary>Whether pressing a link closes the menu.</summary>
     [Parameter]
     public bool CloseOnSelect { get; set; } = true;
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string Label { get; set; } = "Navigation";
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

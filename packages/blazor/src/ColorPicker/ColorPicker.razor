@@ -1,23 +1,28 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Color
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="color-picker">
     <input type="color" value="@Hex" disabled="@Disabled" @onchange="Pick" />
     <input value="@Value" disabled="@Disabled" readonly="@ReadOnly" @onchange="Pick" />
 </div>
 
 @code {
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string Value { get; set; } = "#000000";
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps it focusable and submitted, but stops changes.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

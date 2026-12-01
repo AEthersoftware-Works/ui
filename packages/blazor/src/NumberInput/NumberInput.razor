@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Forms
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="number-input">
     <input
         type="text"
         inputmode="decimal"
@@ -16,30 +16,39 @@
     private readonly NumberInputControl _control = new();
     private bool _supplied;
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public double? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<double?> ValueChanged { get; set; }
 
+    /// <summary>The value at first, when uncontrolled.</summary>
     [Parameter]
     public double? DefaultValue { get; set; }
 
+    /// <summary>The lowest value.</summary>
     [Parameter]
     public double? Min { get; set; }
 
+    /// <summary>The highest value.</summary>
     [Parameter]
     public double? Max { get; set; }
 
+    /// <summary>How far one step moves.</summary>
     [Parameter]
     public double Step { get; set; } = 1;
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps it focusable and submitted, but stops changes.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

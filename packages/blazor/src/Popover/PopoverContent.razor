@@ -1,16 +1,18 @@
 @namespace UiSdk.Blazor
 @if (Owner?.Control.IsOpen() == true)
 {
-    <div role="dialog" @onkeydown="KeyDown" @attributes="AdditionalAttributes">@ChildContent</div>
+    <div role="dialog" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="popover-content">@ChildContent</div>
 }
 
 @code {
     [CascadingParameter]
     public Popover? Owner { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

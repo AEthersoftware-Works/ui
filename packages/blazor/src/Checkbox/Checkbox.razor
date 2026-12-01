@@ -17,14 +17,17 @@
     data-required="@(Snapshot.Required ? "" : null)"
     @onclick="Press"
     @onclick:preventDefault
-    @attributes="AdditionalAttributes">
+    @attributes="AdditionalAttributes" data-slot="checkbox">
     <CascadingValue Value="Snapshot" IsFixed="false">
+        <CascadingValue Value="@("checkbox")" Name="SlotOwner" IsFixed="true">
         @ChildContent
+        </CascadingValue>
     </CascadingValue>
 </button>
 @if (Name is not null)
 {
     <input
+        data-slot="checkbox-input"
         type="checkbox"
         name="@Name"
         value="@Value"

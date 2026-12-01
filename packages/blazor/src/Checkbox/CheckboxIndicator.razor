@@ -1,19 +1,27 @@
 @namespace UiSdk.Blazor
 @if (Visible)
 {
-    <span data-slot="indicator" @attributes="AdditionalAttributes">@ChildContent</span>
+    <span data-slot="@Slot" @attributes="AdditionalAttributes">@ChildContent</span>
 }
 
 @code {
     [CascadingParameter]
     public CheckboxSnapshot? State { get; set; }
 
+    [CascadingParameter(Name = "SlotOwner")]
+    public string? SlotOwner { get; set; }
+
+    private string Slot => $"{SlotOwner ?? "checkbox"}-indicator";
+
+    /// <summary>Whether it stays in the page, hidden, while closed.</summary>
     [Parameter]
     public bool KeepMounted { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

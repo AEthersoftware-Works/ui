@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
-<div role="group" aria-orientation="@Orientation" data-orientation="@Orientation" @attributes="AdditionalAttributes">
+<div role="group" aria-orientation="@Orientation" data-orientation="@Orientation" @attributes="AdditionalAttributes" data-slot="resizable">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </div>
 
@@ -8,24 +8,31 @@
     private readonly ResizableControl _control = new();
     private int _panels;
 
+    /// <summary>Each panel's size in percent, in panel order.</summary>
     [Parameter]
     public IReadOnlyList<double> Layout { get; set; } = [];
 
+    /// <summary>Runs while the layout changes.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<double>> LayoutChanged { get; set; }
 
+    /// <summary>Which way it runs, which picks the arrow keys that move.</summary>
     [Parameter]
     public string Orientation { get; set; } = "horizontal";
 
+    /// <summary>How far one step moves.</summary>
     [Parameter]
     public double Step { get; set; } = 1;
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

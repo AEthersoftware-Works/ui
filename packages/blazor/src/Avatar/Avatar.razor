@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<span data-status="@_status" @attributes="AdditionalAttributes">
+<span data-status="@_status" @attributes="AdditionalAttributes" data-slot="avatar">
     @if (_status != "error")
     {
         <img src="@Src" alt="@Alt" @onload="Loaded" @onerror="Failed" />
@@ -13,15 +13,19 @@
 @code {
     private string _status = "idle";
 
+    /// <summary>The image URL.</summary>
     [Parameter]
     public string? Src { get; set; }
 
+    /// <summary>The accessible name of the image.</summary>
     [Parameter]
     public string Alt { get; set; } = "";
 
+    /// <summary>Shown when the image is missing or fails to load.</summary>
     [Parameter]
     public RenderFragment? Fallback { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

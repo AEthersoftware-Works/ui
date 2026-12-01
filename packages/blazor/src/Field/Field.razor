@@ -1,23 +1,28 @@
 @namespace UiSdk.Blazor
-<div data-disabled="@(Disabled ? "" : null)" data-invalid="@(Invalid == true ? "" : null)" @attributes="AdditionalAttributes">
+<div data-disabled="@(Disabled ? "" : null)" data-invalid="@(Invalid == true ? "" : null)" @attributes="AdditionalAttributes" data-slot="field">
     <CascadingValue Value="Context" IsFixed="false">
         @ChildContent
     </CascadingValue>
 </div>
 
 @code {
+    /// <summary>The name it submits under. Without one, it submits nothing.</summary>
     [Parameter]
     public string? Name { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Whether the field shows as invalid. Leave it unset to leave validation to the form.</summary>
     [Parameter]
     public bool? Invalid { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

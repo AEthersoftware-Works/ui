@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
-<div role="grid" aria-label="@Label" @attributes="AdditionalAttributes">
+<div role="grid" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="waterfall">
     @foreach (var span in WaterfallControl.Visible(Items, _control.IsExpanded))
     {
         var current = span;
@@ -21,18 +21,23 @@
 @code {
     private readonly WaterfallControl _control = new();
 
+    /// <summary>The items to show and filter.</summary>
     [Parameter]
     public IReadOnlyList<WaterfallSpan> Items { get; set; } = [];
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string Label { get; set; } = "Waterfall";
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

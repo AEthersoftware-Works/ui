@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Date
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="calendar">
     <div>
         <button type="button" @onclick="() => Shift(-1)">Previous</button>
         <span>@_control.State.Month.ToString("MMMM yyyy")</span>
@@ -28,36 +28,47 @@
     private readonly CalendarControl _control = new();
     private bool _supplied;
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public IReadOnlyList<DateOnly> Value { get; set; } = [];
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<DateOnly>> ValueChanged { get; set; }
 
+    /// <summary>The value at first, when uncontrolled.</summary>
     [Parameter]
     public IReadOnlyList<DateOnly> DefaultValue { get; set; } = [];
 
+    /// <summary>The Mode passed to this part.</summary>
     [Parameter]
     public CalendarMode Mode { get; set; }
 
+    /// <summary>The first month shown. Pass it to control the calendar.</summary>
     [Parameter]
     public DateOnly? Month { get; set; }
 
+    /// <summary>The lowest value.</summary>
     [Parameter]
     public DateOnly? Min { get; set; }
 
+    /// <summary>The highest value.</summary>
     [Parameter]
     public DateOnly? Max { get; set; }
 
+    /// <summary>Whether pressing the selected date again clears it.</summary>
     [Parameter]
     public bool Deselectable { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps it focusable and submitted, but stops changes.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

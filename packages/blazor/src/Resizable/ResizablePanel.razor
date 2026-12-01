@@ -1,13 +1,15 @@
 @namespace UiSdk.Blazor
-<div style="@Style" @attributes="AdditionalAttributes">@ChildContent</div>
+<div style="@Style" @attributes="AdditionalAttributes" data-slot="resizable-panel">@ChildContent</div>
 
 @code {
     [CascadingParameter]
     public Resizable? Owner { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

@@ -8,7 +8,7 @@
         hidden="@(!Selected)"
         tabindex="0"
         data-selected="@(Selected ? "" : null)"
-        @attributes="AdditionalAttributes">
+        @attributes="AdditionalAttributes" data-slot="tabs-panel">
         @ChildContent
     </div>
 }
@@ -20,15 +20,19 @@
     [CascadingParameter]
     public Tab? Tab { get; set; }
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Whether it stays in the page, hidden, while closed.</summary>
     [Parameter]
     public bool KeepMounted { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

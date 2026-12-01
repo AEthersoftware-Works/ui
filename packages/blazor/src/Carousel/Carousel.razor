@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Selection
-<div aria-roledescription="carousel" @onkeydown="KeyDown" @attributes="AdditionalAttributes">
+<div aria-roledescription="carousel" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="carousel">
     <button type="button" @onclick="Previous">Previous</button>
     <div aria-live="polite">Page @_control.GetPage() of @_control.State.PageCount</div>
     <button type="button" @onclick="Next">Next</button>
@@ -13,27 +13,35 @@
     private readonly CarouselControl _control = new();
     private bool _supplied;
 
+    /// <summary>The current page, from 1. Pass it to control it.</summary>
     [Parameter]
     public int Page { get; set; } = 1;
 
+    /// <summary>Runs when the page wants to change.</summary>
     [Parameter]
     public EventCallback<int> PageChanged { get; set; }
 
+    /// <summary>The page it starts on, when uncontrolled.</summary>
     [Parameter]
     public int DefaultPage { get; set; } = 1;
 
+    /// <summary>How many pages there are.</summary>
     [Parameter]
     public int PageCount { get; set; } = 1;
 
+    /// <summary>Whether it wraps from the last item to the first.</summary>
     [Parameter]
     public bool Loop { get; set; }
 
+    /// <summary>Which way it runs, which picks the arrow keys that move.</summary>
     [Parameter]
     public string Orientation { get; set; } = "horizontal";
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

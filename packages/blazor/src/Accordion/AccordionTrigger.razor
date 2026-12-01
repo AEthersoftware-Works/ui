@@ -9,7 +9,7 @@
         data-open="@(Item.IsOpen ? "" : null)"
         @onclick="Item.Press"
         @onclick:preventDefault
-        @attributes="AdditionalAttributes">
+        @attributes="AdditionalAttributes" data-slot="accordion-trigger">
         @ChildContent
     </button>
 }
@@ -18,9 +18,11 @@
     [CascadingParameter]
     public AccordionItem? Item { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }

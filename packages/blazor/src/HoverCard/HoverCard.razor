@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @inherits PopupView
-<span @onmouseenter="Show" @onmouseleave="Hide" @attributes="AdditionalAttributes">
+<span data-slot="hover-card" @onmouseenter="Show" @onmouseleave="Hide" @attributes="AdditionalAttributes">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
 </span>
 

@@ -16,8 +16,10 @@
     data-required="@(Snapshot.Required ? "" : null)"
     @onclick="Press"
     @onclick:preventDefault
-    @attributes="AdditionalAttributes">
+    @attributes="AdditionalAttributes" data-slot="switch">
     <CascadingValue Value="Snapshot" IsFixed="false">
-        @ChildContent
+        <CascadingValue Value="@("switch")" Name="SlotOwner" IsFixed="true">
+            @ChildContent
+        </CascadingValue>
     </CascadingValue>
 </button>

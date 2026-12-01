@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Toast
-<div role="region" aria-label="Notifications" @attributes="AdditionalAttributes">
+<div role="region" aria-label="Notifications" @attributes="AdditionalAttributes" data-slot="toast">
     <CascadingValue Value="this" IsFixed="false">@ChildContent</CascadingValue>
     @foreach (var item in Store.Items)
     {
@@ -16,12 +16,15 @@
 </div>
 
 @code {
+    /// <summary>The toasts this region shows.</summary>
     [Parameter]
     public ToastStore Store { get; set; } = new();
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

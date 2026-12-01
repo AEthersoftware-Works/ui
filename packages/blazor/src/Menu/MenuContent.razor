@@ -1,16 +1,18 @@
 @namespace UiSdk.Blazor
 @if (Owner?.Control.IsOpen() == true)
 {
-    <div role="menu" @onkeydown="KeyDown" @attributes="AdditionalAttributes">@ChildContent</div>
+    <div role="menu" @onkeydown="KeyDown" @attributes="AdditionalAttributes" data-slot="menu-content">@ChildContent</div>
 }
 
 @code {
     [CascadingParameter]
     public Menu? Owner { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @inherits PopupView
 <CascadingValue Value="this" IsFixed="false">
-    <button type="button" aria-haspopup="listbox" aria-expanded="@Aria.Flag(Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes">
+    <button type="button" aria-haspopup="listbox" aria-expanded="@Aria.Flag(Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes" data-slot="select">
         @(Value ?? Placeholder)
     </button>
     @if (Control.IsOpen())
@@ -13,12 +13,15 @@
 </CascadingValue>
 
 @code {
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>The text shown when nothing is selected.</summary>
     [Parameter]
     public string Placeholder { get; set; } = "Select";
 

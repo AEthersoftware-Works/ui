@@ -1,13 +1,16 @@
 @namespace UiSdk.Blazor
-<li data-status="@Status" @attributes="AdditionalAttributes">@ChildContent</li>
+<li data-status="@Status" @attributes="AdditionalAttributes" data-slot="timeline-item">@ChildContent</li>
 
 @code {
+    /// <summary>Where the item sits in the timeline: upcoming, current, or done.</summary>
     [Parameter]
     public string Status { get; set; } = "upcoming";
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }

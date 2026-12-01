@@ -8,33 +8,41 @@
     required="@Required"
     aria-invalid="@(Field?.Invalid == true ? "true" : null)"
     @oninput="OnInput"
-    @attributes="AdditionalAttributes" />
+    @attributes="AdditionalAttributes" / data-slot="input">
 
 @code {
     [CascadingParameter]
     public FieldContext? Field { get; set; }
 
+    /// <summary>The id written on the element.</summary>
     [Parameter]
     public string? Id { get; set; }
 
+    /// <summary>The name it submits under. Without one, it submits nothing.</summary>
     [Parameter]
     public string? Name { get; set; }
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps it focusable and submitted, but stops changes.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Blocks form submission until it has a value.</summary>
     [Parameter]
     public bool Required { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

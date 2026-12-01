@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation
 @using UiSdk.Core.Foundation.Selection
-<nav aria-label="@Label" @attributes="AdditionalAttributes">
+<nav aria-label="@Label" @attributes="AdditionalAttributes" data-slot="pagination">
     <button type="button" disabled="@(_control.GetPage() <= 1)" @onclick="() => Go(_control.GetPage() - 1)">Previous</button>
     @foreach (var page in _control.Pages(Siblings, Boundaries))
     {
@@ -22,30 +22,39 @@
     private readonly PaginationControl _control = new();
     private bool _supplied;
 
+    /// <summary>The current page, from 1. Pass it to control it.</summary>
     [Parameter]
     public int Page { get; set; } = 1;
 
+    /// <summary>Runs when the page wants to change.</summary>
     [Parameter]
     public EventCallback<int> PageChanged { get; set; }
 
+    /// <summary>The page it starts on, when uncontrolled.</summary>
     [Parameter]
     public int DefaultPage { get; set; } = 1;
 
+    /// <summary>How many pages there are.</summary>
     [Parameter]
     public int PageCount { get; set; } = 1;
 
+    /// <summary>How many pages show on each side of the current one.</summary>
     [Parameter]
     public int Siblings { get; set; } = 1;
 
+    /// <summary>How many pages always show at each end.</summary>
     [Parameter]
     public int Boundaries { get; set; } = 1;
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string Label { get; set; } = "Pagination";
 
+    /// <summary>Runs when the page wants to change. details.Cancel() keeps the page.</summary>
     [Parameter]
     public EventCallback<ChangeDetails<PaginationPageChangeReason>> OnPageChange { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

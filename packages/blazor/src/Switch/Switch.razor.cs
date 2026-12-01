@@ -8,6 +8,7 @@ public class SwitchView : ToggleView
     public SwitchView()
         : base(allowIndeterminate: false) { }
 
+    /// <summary>Drives it from anywhere. Create one with the matching Create method.</summary>
     [Parameter]
     public SwitchController? Controller { get; set; }
 

@@ -16,36 +16,47 @@ public abstract class ToggleView : ComponentBase, IDisposable
         _control = new ToggleControl(allowIndeterminate);
     }
 
+    /// <summary>Whether it is checked. Pass it to control it.</summary>
     [Parameter]
     public CheckedState Checked { get; set; }
 
+    /// <summary>Runs when it wants to change. Pair it with Checked for @bind-Checked.</summary>
     [Parameter]
     public EventCallback<CheckedState> CheckedChanged { get; set; }
 
+    /// <summary>Whether it is checked at first, when uncontrolled.</summary>
     [Parameter]
     public CheckedState DefaultChecked { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps it focusable and submitted, but stops changes.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Blocks form submission until it has a value.</summary>
     [Parameter]
     public bool Required { get; set; }
 
+    /// <summary>The name it submits under. Without one, it submits nothing.</summary>
     [Parameter]
     public string? Name { get; set; }
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string Value { get; set; } = "on";
 
+    /// <summary>Runs when it wants to change. details.Reason says why, and details.Cancel() stops it.</summary>
     [Parameter]
     public EventCallback<ChangeDetails<string>> OnCheckedChange { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 

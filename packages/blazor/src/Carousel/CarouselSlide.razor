@@ -1,19 +1,22 @@
 @namespace UiSdk.Blazor
 @if (Page == Current)
 {
-    <div role="group" aria-roledescription="slide" @attributes="AdditionalAttributes">@ChildContent</div>
+    <div role="group" aria-roledescription="slide" @attributes="AdditionalAttributes" data-slot="carousel-slide">@ChildContent</div>
 }
 
 @code {
     [CascadingParameter(Name = "CarouselPage")]
     public int Current { get; set; }
 
+    /// <summary>The current page, from 1. Pass it to control it.</summary>
     [Parameter]
     public int Page { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }

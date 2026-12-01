@@ -10,6 +10,24 @@
 - [x] Reference playground — `packages/blazor/playground`
 - [ ] Docs / expert knowledge (`.agents/experts/blazor/`)
 - [ ] CI / build wiring
+- [x] NuGet dependencies current — bUnit 2.15.2; no advisory warnings on restore
+- [x] `data-slot` on each part, using the kernel's `{name}` / `{name}-{slot}` strings
+- [x] XML summaries on component parameters, shipped with `GenerateDocumentationFile`
+- [x] Razor class library packaging — both `UiSdk.Core` and `UiSdk.Blazor` use `Microsoft.NET.Sdk.Razor`
+
+## Behaviors
+
+Port `packages/core/src/foundation` in this order. A line is done when two components share the type and a test calls it.
+
+- [ ] Kernel — follow/view store, change source, controller attach, part attributes
+- [ ] Focus — roving tabindex and collection arrow keys, including right-to-left
+- [ ] Forms — hidden input, reset, fieldset disabled, validity
+- [ ] Popups — position, outside dismiss, focus trap, inert page
+- [ ] Selection and lists — typeahead, highlight, filter
+- [ ] Motion — presence before unmount
+- [ ] Pointer — drag for slider, resizable, crop, carousel, drawer
+- [ ] Date, color, number, image, text
+- [ ] Canvas, gauge, preferences, shortcuts, storage
 
 A checked component has a Blazor part and, where it has behavior, a core control. It is not full parity with `packages/core`. Gaps called out on the line are still open.
 

@@ -10,27 +10,35 @@ public class CollapsibleView : ComponentBase, IDisposable
     private bool _openSupplied;
     private ElementReference _trigger;
 
+    /// <summary>Whether it is open. Pass it to control it.</summary>
     [Parameter]
     public bool Open { get; set; }
 
+    /// <summary>Runs when it wants to open or close. Pair it with Open for @bind-Open.</summary>
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
+    /// <summary>Whether it starts open, when uncontrolled.</summary>
     [Parameter]
     public bool DefaultOpen { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Runs when it wants to open or close. details.Reason says why, and details.Cancel() stops it.</summary>
     [Parameter]
     public EventCallback<ChangeDetails<CollapsibleOpenChangeReason>> OnOpenChange { get; set; }
 
+    /// <summary>Drives it from anywhere. Create one with the matching Create method.</summary>
     [Parameter]
     public CollapsibleController? Controller { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

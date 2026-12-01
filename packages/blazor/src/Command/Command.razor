@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="command">
     <input aria-label="@Label" value="@Query" @oninput="OnQuery" />
     <CascadingValue Value="Query" Name="CommandQuery" IsFixed="false">
         @ChildContent
@@ -7,18 +7,23 @@
 </div>
 
 @code {
+    /// <summary>The search text.</summary>
     [Parameter]
     public string Query { get; set; } = "";
 
+    /// <summary>Runs when the search text changes.</summary>
     [Parameter]
     public EventCallback<string> QueryChanged { get; set; }
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string Label { get; set; } = "Search commands";
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

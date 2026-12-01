@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div role="none">
+<div role="none" data-slot="menubar-menu">
     <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="@Aria.Flag(Open)" disabled="@Owner?.Disabled" @onclick="Toggle">
         @Label
     </button>
@@ -16,12 +16,15 @@
     [Parameter, EditorRequired]
     public string Value { get; set; } = "";
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string? Label { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

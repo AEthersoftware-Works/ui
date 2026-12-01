@@ -5,26 +5,32 @@
     disabled="@Disabled"
     data-pressed="@(_pressed ? "" : null)"
     @onclick="Press"
-    @attributes="AdditionalAttributes">
+    @attributes="AdditionalAttributes" data-slot="toggle">
     @ChildContent
 </button>
 
 @code {
+    /// <summary>Whether it is pressed. Pass it to control it.</summary>
     [Parameter]
     public bool Pressed { get; set; }
 
+    /// <summary>Runs when a press wants to change it.</summary>
     [Parameter]
     public EventCallback<bool> PressedChanged { get; set; }
 
+    /// <summary>Whether it is pressed at first, when uncontrolled.</summary>
     [Parameter]
     public bool DefaultPressed { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

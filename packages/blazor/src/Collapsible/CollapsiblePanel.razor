@@ -5,7 +5,7 @@
         role="region"
         hidden="@(!Visible)"
         data-open="@(Visible ? "" : null)"
-        @attributes="AdditionalAttributes">
+        @attributes="AdditionalAttributes" data-slot="collapsible-panel">
         @ChildContent
     </div>
 }
@@ -14,12 +14,15 @@
     [CascadingParameter]
     public CollapsibleView? Owner { get; set; }
 
+    /// <summary>Whether it stays in the page, hidden, while closed.</summary>
     [Parameter]
     public bool KeepMounted { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

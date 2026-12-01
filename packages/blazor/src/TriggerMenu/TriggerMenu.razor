@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="trigger-menu">
     <textarea value="@Value" @oninput="Type" @onkeydown="KeyDown"></textarea>
     @if (_open)
     {
@@ -17,18 +17,23 @@
     private bool _open;
     private string _query = "";
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string Value { get; set; } = "";
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string> ValueChanged { get; set; }
 
+    /// <summary>The character that opens the menu, like "/".</summary>
     [Parameter]
     public string Trigger { get; set; } = "/";
 
+    /// <summary>The items to show and filter.</summary>
     [Parameter]
     public IReadOnlyList<string> Items { get; set; } = [];
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

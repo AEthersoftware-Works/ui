@@ -1,19 +1,23 @@
 @namespace UiSdk.Blazor
-<button type="button" role="menuitem" disabled="@Disabled" @onclick="Choose" @attributes="AdditionalAttributes">@ChildContent</button>
+<button type="button" role="menuitem" disabled="@Disabled" @onclick="Choose" @attributes="AdditionalAttributes" data-slot="menu-item">@ChildContent</button>
 
 @code {
     [CascadingParameter]
     public Menu? Owner { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>The OnSelect passed to this part.</summary>
     [Parameter]
     public EventCallback OnSelect { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

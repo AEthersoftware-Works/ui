@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Image
-<div tabindex="0" @onkeydown="KeyDown" data-shape="@Shape" @attributes="AdditionalAttributes">
+<div tabindex="0" @onkeydown="KeyDown" data-shape="@Shape" @attributes="AdditionalAttributes" data-slot="image-cropper">
     <img src="@Src" alt="" />
     <div
         data-slot="crop"
@@ -10,27 +10,35 @@
 @code {
     private readonly CropControl _control = new();
 
+    /// <summary>The image URL.</summary>
     [Parameter]
     public string? Src { get; set; }
 
+    /// <summary>The crop, in the image's own pixels, from the top left.</summary>
     [Parameter]
     public CropRect? Crop { get; set; }
 
+    /// <summary>Runs while the crop changes.</summary>
     [Parameter]
     public EventCallback<CropRect> CropChanged { get; set; }
 
+    /// <summary>Keeps the crop's width over its height.</summary>
     [Parameter]
     public double? AspectRatio { get; set; }
 
+    /// <summary>The selection's shape. A circle is still a box to the crop.</summary>
     [Parameter]
     public string Shape { get; set; } = "rectangle";
 
+    /// <summary>The image width, in pixels, used to keep the crop inside it.</summary>
     [Parameter]
     public double ImageWidth { get; set; } = 100;
 
+    /// <summary>The image height, in pixels, used to keep the crop inside it.</summary>
     [Parameter]
     public double ImageHeight { get; set; } = 100;
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

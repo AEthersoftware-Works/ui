@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Date
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="date-picker">
     <button type="button" aria-expanded="@Aria.Flag(_open)" @onclick="() => _open = !_open">@(Value ?? Placeholder)</button>
     @if (_open)
     {
@@ -11,15 +11,19 @@
 @code {
     private bool _open;
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>The text shown when nothing is selected.</summary>
     [Parameter]
     public string Placeholder { get; set; } = "Pick a date";
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

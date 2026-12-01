@@ -1,10 +1,12 @@
 @namespace UiSdk.Blazor
-<div style="overflow:auto" @attributes="AdditionalAttributes">@ChildContent</div>
+<div style="overflow:auto" @attributes="AdditionalAttributes" data-slot="scroll-area">@ChildContent</div>
 
 @code {
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }

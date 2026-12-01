@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div role="treeitem" aria-expanded="@(HasChildren ? Aria.Flag(Expanded) : null)" aria-selected="@Aria.Flag(Selected)" @attributes="AdditionalAttributes">
+<div role="treeitem" aria-expanded="@(HasChildren ? Aria.Flag(Expanded) : null)" aria-selected="@Aria.Flag(Selected)" @attributes="AdditionalAttributes" data-slot="tree-item">
     <button type="button" @onclick="Choose">@ChildContent</button>
     @if (HasChildren)
     {
@@ -18,15 +18,19 @@
     [Parameter, EditorRequired]
     public string Value { get; set; } = "";
 
+    /// <summary>Whether the item can expand to show its children.</summary>
     [Parameter]
     public bool HasChildren { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>The items to show and filter.</summary>
     [Parameter]
     public RenderFragment? Items { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

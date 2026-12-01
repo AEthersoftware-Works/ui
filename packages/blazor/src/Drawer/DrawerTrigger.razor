@@ -1,13 +1,15 @@
 @namespace UiSdk.Blazor
-<button type="button" aria-expanded="@Aria.Flag(Owner?.Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes">@ChildContent</button>
+<button type="button" aria-expanded="@Aria.Flag(Owner?.Control.IsOpen())" @onclick="Toggle" @attributes="AdditionalAttributes" data-slot="drawer-trigger">@ChildContent</button>
 
 @code {
     [CascadingParameter]
     public Drawer? Owner { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

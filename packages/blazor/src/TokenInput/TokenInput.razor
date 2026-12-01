@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Forms
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="token-input">
     @foreach (var token in _control.Tokens)
     {
         <span>
@@ -15,12 +15,15 @@
     private readonly TokenInputControl _control = new();
     private string _draft = "";
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public IReadOnlyList<string> Value { get; set; } = [];
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<string>> ValueChanged { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

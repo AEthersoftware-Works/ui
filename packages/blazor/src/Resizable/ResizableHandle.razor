@@ -5,15 +5,17 @@
     aria-orientation="@(Owner?.Orientation == "vertical" ? "horizontal" : "vertical")"
     tabindex="@(Owner?.Disabled == true ? -1 : 0)"
     @onkeydown="KeyDown"
-    @attributes="AdditionalAttributes"></button>
+    @attributes="AdditionalAttributes" data-slot="resizable-handle"></button>
 
 @code {
     [CascadingParameter]
     public Resizable? Owner { get; set; }
 
+    /// <summary>Which handle this is, from 0, between the panels.</summary>
     [Parameter]
     public int Index { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

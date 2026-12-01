@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation
 @using UiSdk.Core.Foundation.Selection
-<div role="radiogroup" aria-label="@Label" @attributes="AdditionalAttributes">
+<div role="radiogroup" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="rating">
     @for (var score = 1; score <= _control.State.Max; score++)
     {
         var current = score;
@@ -21,30 +21,39 @@
     private readonly RatingControl _control = new();
     private bool _supplied;
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public int? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<int?> ValueChanged { get; set; }
 
+    /// <summary>The value at first, when uncontrolled.</summary>
     [Parameter]
     public int? DefaultValue { get; set; }
 
+    /// <summary>The highest value.</summary>
     [Parameter]
     public int Max { get; set; } = 5;
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps it focusable and submitted, but stops changes.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string Label { get; set; } = "Rating";
 
+    /// <summary>Runs when the value wants to change. details.Reason says why, and details.Cancel() stops it.</summary>
     [Parameter]
     public EventCallback<ChangeDetails<RatingValueChangeReason>> OnValueChange { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

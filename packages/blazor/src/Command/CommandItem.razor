@@ -1,7 +1,7 @@
 @namespace UiSdk.Blazor
 @if (Visible)
 {
-    <button type="button" @onclick="OnSelect" @attributes="AdditionalAttributes">@ChildContent</button>
+    <button type="button" @onclick="OnSelect" @attributes="AdditionalAttributes" data-slot="command-item">@ChildContent</button>
 }
 
 @code {
@@ -11,12 +11,15 @@
     [Parameter, EditorRequired]
     public string Value { get; set; } = "";
 
+    /// <summary>The OnSelect passed to this part.</summary>
     [Parameter]
     public EventCallback OnSelect { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

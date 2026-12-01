@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<button type="@Type" disabled="@(Disabled || Field?.Disabled == true)" @attributes="AdditionalAttributes">
+<button type="@Type" disabled="@(Disabled || Field?.Disabled == true)" @attributes="AdditionalAttributes" data-slot="button">
     @ChildContent
 </button>
 
@@ -7,15 +7,19 @@
     [CascadingParameter]
     public FieldContext? Field { get; set; }
 
+    /// <summary>The button's type attribute.</summary>
     [Parameter]
     public string Type { get; set; } = "button";
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 }

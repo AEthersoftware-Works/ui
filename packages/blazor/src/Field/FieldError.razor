@@ -1,19 +1,22 @@
 @namespace UiSdk.Blazor
 @if (Show)
 {
-    <div role="alert" @attributes="AdditionalAttributes">@ChildContent</div>
+    <div role="alert" @attributes="AdditionalAttributes" data-slot="field-error">@ChildContent</div>
 }
 
 @code {
     [CascadingParameter]
     public FieldContext? Field { get; set; }
 
+    /// <summary>When this error shows. Leave it unset to show it whenever the field is invalid.</summary>
     [Parameter]
     public bool? Match { get; set; }
 
+    /// <summary>The content inside this part.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

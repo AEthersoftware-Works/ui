@@ -3,15 +3,18 @@
     role="@(Decorative ? "none" : "separator")"
     aria-orientation="@(Decorative ? null : Orientation == SeparatorOrientation.Vertical ? "vertical" : "horizontal")"
     data-orientation="@Orientation.ToString().ToLowerInvariant()"
-    @attributes="AdditionalAttributes"></div>
+    @attributes="AdditionalAttributes" data-slot="separator"></div>
 
 @code {
+    /// <summary>Which way it runs, which picks the arrow keys that move.</summary>
     [Parameter]
     public SeparatorOrientation Orientation { get; set; } = SeparatorOrientation.Horizontal;
 
+    /// <summary>Hides the separator from assistive technology. Leave it off when it divides content.</summary>
     [Parameter]
     public bool Decorative { get; set; }
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

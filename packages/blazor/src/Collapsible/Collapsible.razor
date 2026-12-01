@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @inherits CollapsibleView
-<div data-open="@(Control.IsOpen() ? "" : null)" data-disabled="@(Disabled ? "" : null)" @attributes="AdditionalAttributes">
+<div data-open="@(Control.IsOpen() ? "" : null)" data-disabled="@(Disabled ? "" : null)" @attributes="AdditionalAttributes" data-slot="collapsible">
     <CascadingValue Value="this" IsFixed="false">
         @ChildContent
     </CascadingValue>

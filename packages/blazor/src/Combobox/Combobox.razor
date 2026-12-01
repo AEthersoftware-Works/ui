@@ -1,5 +1,5 @@
 @namespace UiSdk.Blazor
-<div @attributes="AdditionalAttributes">
+<div @attributes="AdditionalAttributes" data-slot="combobox">
     <input
         role="combobox"
         aria-expanded="@Aria.Flag(_open)"
@@ -23,24 +23,31 @@
     private bool _open;
     private string _query = "";
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>The selected values when several items can be selected.</summary>
     [Parameter]
     public IReadOnlyList<string> Values { get; set; } = [];
 
+    /// <summary>Runs when the selected values want to change.</summary>
     [Parameter]
     public EventCallback<IReadOnlyList<string>> ValuesChanged { get; set; }
 
+    /// <summary>Whether several items can be selected or open at once.</summary>
     [Parameter]
     public bool Multiple { get; set; }
 
+    /// <summary>The items to show and filter.</summary>
     [Parameter]
     public IReadOnlyList<string> Items { get; set; } = [];
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 

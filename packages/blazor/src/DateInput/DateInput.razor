@@ -1,6 +1,6 @@
 @namespace UiSdk.Blazor
 @using UiSdk.Core.Foundation.Date
-<div role="group" aria-label="@Label" @attributes="AdditionalAttributes">
+<div role="group" aria-label="@Label" @attributes="AdditionalAttributes" data-slot="date-input">
     <input aria-label="Year" inputmode="numeric" value="@_control.Year" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(0, eventArgs)" @onkeydown="eventArgs => Key(0, eventArgs)" />
     <input aria-label="Month" inputmode="numeric" value="@_control.Month" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(1, eventArgs)" @onkeydown="eventArgs => Key(1, eventArgs)" />
     <input aria-label="Day" inputmode="numeric" value="@_control.Day" disabled="@Disabled" readonly="@ReadOnly" @onchange="eventArgs => Type(2, eventArgs)" @onkeydown="eventArgs => Key(2, eventArgs)" />
@@ -9,21 +9,27 @@
 @code {
     private readonly DateInputControl _control = new();
 
+    /// <summary>The selected value. Pass it to control the component.</summary>
     [Parameter]
     public string? Value { get; set; }
 
+    /// <summary>Runs when the value wants to change. Pair it with Value for @bind-Value.</summary>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>Stops changes. A trigger stays focusable where the pattern asks.</summary>
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Keeps it focusable and submitted, but stops changes.</summary>
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>The accessible name.</summary>
     [Parameter]
     public string Label { get; set; } = "Date";
 
+    /// <summary>Attributes written on this part's element, after its own.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
