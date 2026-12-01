@@ -187,6 +187,7 @@ const internalOf = (instance: PrimitiveInstance) =>
         allowCustomValue?: () => boolean
         options?: () => { emptyItems?: unknown; disabled?: unknown }
         isBranch?: (key: string) => boolean
+        keys?: () => string[]
         editor?: () => { element?: Element } | undefined
         control?: unknown
       }
@@ -2949,18 +2950,66 @@ function createAgent(
             `"${label}" isn't shown in ${entry.label ?? entry.component} (${entry.ref}) now. Set the query that shows it, then choose it.`
           )
         }
-        // Read again once `allow` answers, since an item can turn disabled while the person decides.
+        const group = instance.get() as {
+          multiple?: boolean
+          deselectable?: boolean
+        }
+        const replaces =
+          action === "setValue" &&
+          /^(toggle|checkbox)$/.test(entry.component) &&
+          Array.isArray(value)
+        if (
+          action === "setValue" &&
+          entry.component === "toggle" &&
+          (entry.secret || held.length > 0) &&
+          chosen.length === 0 &&
+          group.multiple === false &&
+          group.deselectable === false
+        ) {
+          throw new Error(
+            `${entry.label ?? entry.component} (${entry.ref}) keeps one toggle pressed. Choose another instead.`
+          )
+        }
+        // Read again once `allow` answers, since an item can turn disabled, or the value
+        // change, while the person decides.
         refuseBlocked = () => {
           const disabled = new Set([
             ...(whileOpen ?? []),
             ...disabledItems(entry, instance),
           ])
-          const blocked = chosen.find((item) => {
-            const el = elementOf?.(item)
-            return (
-              !held.includes(item) &&
-              (disabled.has(item) || (!!el && isDisabledElement(el)))
+          // A secret group answers the same whatever it holds, so a disabled choice is refused
+          // whether it's on or not, and so is replacing the value of a group that has one.
+          if (
+            entry.secret &&
+            replaces &&
+            (disabled.size > 0 ||
+              (internalOf(instance)?.keys?.() ?? []).some((item) => {
+                const el = elementOf?.(item)
+                return !!el && isDisabledElement(el)
+              }))
+          ) {
+            throw new Error(
+              `${entry.label ?? entry.component} (${entry.ref}) has a disabled item, so its value can't be replaced. Change its items one at a time.`
             )
+          }
+          const now = (instance.get() as Record<string, unknown>)[
+            action === "setChecked" ? "checked" : "value"
+          ]
+          const mine = entry.secret
+            ? []
+            : (Array.isArray(now) ? now : [now]).map(key)
+          // A person can't release a disabled toggle or checkbox that's on either, except
+          // by pressing another in a toggle group that holds one.
+          const released =
+            replaces && !(group.multiple === false && chosen.length > 0)
+              ? mine.filter((item) => !chosen.includes(item))
+              : []
+          const blocked = [
+            ...chosen.filter((item) => !mine.includes(item)),
+            ...released,
+          ].find((item) => {
+            const el = elementOf?.(item)
+            return disabled.has(item) || (!!el && isDisabledElement(el))
           })
           if (blocked === undefined) {
             return
